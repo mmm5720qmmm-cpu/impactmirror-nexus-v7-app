@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ImpactMirror Nexus v7.4 — 32 Languages, 20 Themes & 8 Labs</title>
+  <meta name="theme-color" content="#040b16" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg:#040b16; --surface:rgba(12,27,51,.84); --surface-2:rgba(7,17,34,.94);
+      --accent:#e7c981; --txt:#f4f7fc; --muted:#b7c6de; --border:rgba(231,201,129,.26);
+      --ok:#34d399; --radius:18px; --shadow:0 18px 45px rgba(0,0,0,.42);
+    }
+    * { box-sizing:border-box; }
+    html,body { margin:0; padding:0; }
+    body {
+      font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+      color:var(--txt); min-height:100vh; padding:16px 12px 98px;
+      background:radial-gradient(1000px 520px at 85% -10%,rgba(37,99,235,.34),transparent 60%),var(--bg);
+      transition:background .3s ease;
+    }
+    .wrap { max-width:1140px; margin:0 auto; display:grid; gap:14px; }
+    .card {
+      background:var(--surface); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+      border:1px solid var(--border); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow);
+    }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .between { justify-content:space-between; }
+    .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
+    .brand-logo {
+      width:54px; height:54px; border-radius:16px; display:grid; place-items:center;
+      background:linear-gradient(135deg,var(--accent),#2563eb); color:#040b16; font-weight:900; font-size:1.2rem;
+    }
+    h1,h2,h3 { margin:0 0 8px; }
+    .muted { color:var(--muted); font-size:.9rem; line-height:1.6; }
+    .pill {
+      display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px;
+      font-size:.78rem; font-weight:800; background:linear-gradient(135deg,var(--accent),#c69d46); color:#061122;
+    }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    .tab {
+      border:1px solid rgba(255,255,255,.14); background:var(--surface-2); color:var(--muted);
+      padding:9px 13px; border-radius:12px; cursor:pointer; font-weight:700; transition:.2s;
+    }
+    .tab.active { color:#061122; background:linear-gradient(135deg,var(--accent),#d4ab53); border-color:transparent; }
+    .panel { display:none; }
+    .panel.active { display:block; animation:fadeIn .2s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+    input,select,textarea,button {
+      border-radius:12px; border:1px solid rgba(255,255,255,.16); background:var(--surface-2);
+      color:var(--txt); padding:10px 12px; font-size:.92rem;
+    }
+    input,select { flex:1; min-width:140px; }
+    button { cursor:pointer; font-weight:800; }
+    button.primary { background:linear-gradient(135deg,#2563eb,#1d4ed8); border-color:rgba(147,197,253,.35); }
+    button.gold { background:linear-gradient(135deg,var(--accent),#c69d46); color:#061122; border:none; }
+    button.ghost { background:transparent; }
+    .list { display:grid; gap:8px; margin-top:10px; max-height:260px; overflow:auto; }
+    .item {
+      background:rgba(5,13,27,.72); border:1px solid rgba(255,255,255,.08);
+      border-inline-start:3px solid var(--accent); border-radius:12px; padding:10px 12px;
+    }
+    .out {
+      background:rgba(4,10,21,.84); border:1px solid rgba(255,255,255,.1);
+      border-radius:14px; padding:12px; white-space:pre-wrap; line-height:1.65; min-height:92px; margin-top:10px;
+    }
+    .game-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-top:12px; }
+    .game-card {
+      background:rgba(5,13,27,.78); border:1px solid rgba(255,255,255,.1);
+      border-radius:16px; padding:14px; display:grid; gap:8px;
+    }
+    .board { display:grid; grid-template-columns:repeat(8,1fr); border-radius:10px; overflow:hidden; border:2px solid var(--accent); }
+    .sq {
+      aspect-ratio:1; display:grid; place-items:center; font-size:1.25rem; cursor:pointer; user-select:none;
+    }
+    .sq.light { background:#cbd5e1; color:#0f172a; }
+    .sq.dark { background:#334155; color:#f8fafc; }
+    .sq.sel { outline:3px solid var(--accent); outline-offset:-3px; }
+    .bar {
+      position:fixed; bottom:10px; left:10px; right:10px; max-width:780px; margin:0 auto; z-index:99;
+      background:rgba(6,14,28,.95); backdrop-filter:blur(12px); border:1px solid var(--border);
+      border-radius:16px; padding:8px 10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      box-shadow:0 14px 32px rgba(0,0,0,.45);
+    }
+    .bar select { min-width:140px; padding:7px 9px; font-size:.85rem; }
+    @media print {
+      .bar,.tabs,button,input,select,textarea { display:none !important; }
+      body { background:#fff !important; color:#000 !important; padding:0; }
+      .card,.out,.item,.game-card { background:#fff !important; color:#000 !important; border-color:#ccc !important; box-shadow:none !important; }
+      .panel { display:block !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="card">
+      <div class="row between">
+        <div class="row">
+          <div class="brand-logo">IM</div>
+          <div>
+            <h1>ImpactMirror Nexus v7.4</h1>
+            <div class="muted" id="subTitle">محمود محمد حسين السيد • مدرسة الشهيد محمد لطفي العشري الثانوية بنين العسكرية</div>
+          </div>
+        </div>
+        <span class="pill" id="badgeTxt">32 لغة • 20 ثيم • 8 ألعاب</span>
+      </div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="med" onclick="switchTab('med')" id="tMed">الموسوعة والتخصصات</button>
+        <button class="tab" data-tab="care" onclick="switchTab('care')" id="tCare">البشرة والأدوية</button>
+        <button class="tab" data-tab="games" onclick="switchTab('games')" id="tGames">الألعاب التعليمية (8)</button>
+        <button class="tab" data-tab="notes" onclick="switchTab('notes')" id="tNotes">الملاحظات</button>
+        <button class="tab" data-tab="guard" onclick="switchTab('guard')" id="tGuard">الفحص والتصدير</button>
+      </nav>
+    </header>
+
+    <section id="tab-med" class="card panel active grid2">
+      <div>
+        <h2 id="hMed">موسوعة العلوم والطب والعلماء</h2>
+        <input id="medQ" style="width:100%;" placeholder="بحث في الموسوعة والتخصصات..." />
+        <div id="medList" class="list"></div>
+      </div>
+      <div>
+        <h2 id="hTri">ترشيح التخصص الشامل</h2>
+        <div class="row">
+          <input id="trInput" placeholder="اكتب أي مجال: برمجة، أمن سيبراني، ذكاء اصطناعي، هندسة، طب..." />
+          <button class="primary" onclick="routeDoc()" id="btnRoute">حدّد التخصص</button>
+        </div>
+        <div id="triageOut" class="out"></div>
+      </div>
+    </section>
+
+    <section id="tab-care" class="card panel grid2">
+      <div>
+        <h2 id="hSkin">العناية بالبشرة</h2>
+        <div class="row">
+          <select id="skinSel">
+            <option value="dry">جافة / Dry</option>
+            <option value="oily">دهنية / Oily</option>
+            <option value="combo">مختلطة / Combo</option>
+            <option value="sens">حساسة / Sensitive</option>
+          </select>
+          <button class="gold" onclick="showSkin()" id="btnSkin">عرض</button>
+        </div>
+        <div id="skinOut" class="out"></div>
+      </div>
+      <div>
+        <h2 id="hDrug">بحث الأدوية (OpenFDA)</h2>
+        <div class="row">
+          <input id="drugInput" placeholder="ibuprofen, metformin..." />
+          <button class="primary" onclick="searchDrug()" id="btnDrug">بحث</button>
+        </div>
+        <div id="drugOut" class="out"></div>
+      </div>
+    </section>
+
+    <section id="tab-games" class="card panel">
+      <div class="row between">
+        <div>
+          <h2 id="hGames">مختبر الألعاب والمحاكيات التعليمية</h2>
+          <div class="muted">نقاطك محفوظة محلياً • <span id="xpView">XP: 0</span></div>
+        </div>
+        <button class="ghost" onclick="resetXp()">تصفير XP</button>
+      </div>
+
+      <div class="game-grid">
+        <div class="game-card">
+          <h3>1. محاكي الصواريخ (Rocket Lab)</h3>
+          <label class="muted">الوقود: <span id="fuelLbl">70</span>%</label>
+          <input type="range" id="fuelRng" min="20" max="100" value="70" oninput="fuelLbl.textContent=this.value" />
+          <label class="muted">زاوية الإطلاق: <span id="angLbl">78</span>°</label>
+          <input type="range" id="angRng" min="35" max="90" value="78" oninput="angLbl.textContent=this.value" />
+          <button class="primary" onclick="launchRocket()">إطلاق الصاروخ</button>
+          <div id="rocketOut" class="out"></div>
+        </div>
+
+        <div class="game-card">
+          <h3>2. محاكي العيادة والفرز (Triage)</h3>
+          <select id="caseSel">
+            <option value="burn">حرق حراري متوسط باليد</option>
+            <option value="hypo">دوخة وهبوط سكر مفاجئ</option>
+            <option value="bleed">نزيف جرح سطحي مستمر</option>
+          </select>
+          <button class="gold" onclick="simTriage()">اختبار القرار</button>
+          <div id="caseOut" class="out"></div>
+        </div>
+
+        <div class="game-card">
+          <h3>3. شطرنج تعليمي (Chess Lab)</h3>
+          <div id="chessBoard" class="board"></div>
+          <div class="row">
+            <button class="ghost" onclick="initChess()">إعادة اللعب</button>
+            <span class="muted" id="chessStatus">اختر قطعة ثم المربع</span>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <h3>4. مختبر المنطق (Logic Lab)</h3>
+          <div class="muted">المتتابعة: 2, 6, 12, 20, ?</div>
+          <div class="row">
+            <input id="logicAns" type="number" placeholder="الرقم التالي" />
+            <button class="primary" onclick="checkLogic()">تحقق</button>
+          </div>
+          <div id="logicOut" class="out"></div>
+        </div>
+
+        <div class="game-card">
+          <h3>5. محاكي الدوائر (Circuit Lab)</h3>
+          <div class="row">
+            <input id="voltIn" type="number" value="12" placeholder="فولت V" />
+            <input id="ohmIn" type="number" value="6" placeholder="مقاومة Ω" />
+          </div>
+          <button class="gold" onclick="calcCircuit()">حساب التيار والقدرة</button>
+          <div id="circuitOut" class="out"></div>
+        </div>
+
+        <div class="game-card">
+          <h3>6. محاكي الخلية والوراثة (Bio Lab)</h3>
+          <select id="bioSel">
+            <option value="mitosis">انقسام ميتوزي (نمو وتعويض)</option>
+            <option value="mutation">طفرة تكيفية في بيئة باردة</option>
+            <option value="osmosis">ضغط أسموزي في محلول ملحي</option>
+          </select>
+          <button class="primary" onclick="simBio()">محاكاة</button>
+          <div id="bioOut" class="out"></div>
+        </div>
+
+        <div class="game-card">
+          <h3>7. محاكي الموارد (Eco-Sim)</h3>
+          <div class="row">
+            <button class="gold" onclick="stepEco('solar')">استثمار طاقة شمسية</button>
+            <button class="ghost" onclick="stepEco('server')">توسعة خوادم</button>
+          </div>
+          <div id="ecoOut" class="out"></div>
+        </div>
+
+        <div class="game-card">
+          <h3>8. تحدي العلوم والعلماء</h3>
+          <div id="quizQ" class="muted"></div>
+          <div class="row" id="quizOpts"></div>
+          <div id="quizOut" class="out"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-notes" class="card panel">
+      <h2 id="hNotes">ملاحظات المشروع</h2>
+      <textarea id="notesArea" rows="5" style="width:100%;"></textarea>
+      <div class="row" style="margin-top:10px;">
+        <button class="gold" onclick="saveNotes()" id="btnSave">حفظ</button>
+        <button class="ghost" onclick="clearNotes()" id="btnClear">مسح</button>
+      </div>
+    </section>
+
+    <section id="tab-guard" class="card panel">
+      <div class="row between">
+        <h2 id="hGuard">فحص الإنتاج والتصدير</h2>
+        <div class="row">
+          <button class="primary" onclick="runGuard()" id="btnGuard">فحص</button>
+          <button onclick="exportJson()" id="btnJson">JSON</button>
+          <button class="gold" onclick="window.print()" id="btnPdf">PDF</button>
+        </div>
+      </div>
+      <div id="guardOut" class="out"></div>
+    </section>
+  </div>
+
+  <div class="bar">
+    <select id="langSel" onchange="applyLang(this.value)" title="Language"></select>
+    <select id="wpSel" onchange="applyWp(this.value)" title="Theme"></select>
+  </div>
+
+  <script>
+    const LANGS = {
+      ar:["العربية","rtl","الموسوعة والتخصصات","البشرة والأدوية","الملاحظات","الفحص والتصدير","موسوعة العلوم والطب والعلماء","ترشيح التخصص الشامل","حدّد التخصص","العناية بالبشرة","عرض","بحث الأدوية (OpenFDA)","بحث","ملاحظات المشروع","حفظ","مسح","فحص الإنتاج والتصدير","فحص","أداة إرشادية تعليمية؛ راجع المختص للقرارات الطبية أو التقنية الحرجة."],
+      en:["English","ltr","Encyclopedia & Tracks","Skin & Drugs","Notes","Guard & Export","Science & Medical Encyclopedia","Universal Track Router","Route","Skin Care","Show","Drug Lookup (OpenFDA)","Search","Project Notes","Save","Clear","Production Guard & Export","Check","Educational guide only; consult a specialist for critical decisions."],
+      ru:["Русский","ltr","Энциклопедия и треки","Кожа и лекарства","Заметки","Проверка и экспорт","Наука и медицина","Подбор направления","Определить","Уход за кожей","Показать","Поиск лекарств (OpenFDA)","Поиск","Заметки проекта","Сохранить","Очистить","Проверка и экспорт","Проверить","Справочный инструмент; для критичных решений обратитесь к специалисту."],
+      es:["Español","ltr","Enciclopedia y áreas","Piel y fármacos","Notas","Control y exportar","Ciencia y medicina","Selector de especialidad","Detectar","Cuidado de la piel","Mostrar","Buscar fármacos (OpenFDA)","Buscar","Notas del proyecto","Guardar","Limpiar","Control y exportación","Verificar","Guía educativa; consulta a un especialista."],
+      de:["Deutsch","ltr","Enzyklopädie & Bereiche","Haut & Medikamente","Notizen","Prüfung & Export","Wissenschaft & Medizin","Fachbereichs-Finder","Bestimmen","Hautpflege","Anzeigen","Medikamente (OpenFDA)","Suchen","Projektnotizen","Speichern","Löschen","Produktionsprüfung & Export","Prüfen","Nur Lernhilfe; bei kritischen Fragen Fachkraft fragen."],
+      fr:["Français","ltr","Encyclopédie & Filières","Peau & Médicaments","Notes","Contrôle & Export","Sciences & Médecine","Orientation globale","Identifier","Soin de la peau","Afficher","Médicaments (OpenFDA)","Chercher","Notes du projet","Enregistrer","Effacer","Contrôle & Export","Vérifier","Outil pédagogique; consultez un spécialiste."],
+      ja:["日本語","ltr","百科と分野","スキンケアと薬","メモ","検査と出力","科学・医学百科","分野ナビ","判定","スキンケア","表示","薬検索 (OpenFDA)","検索","プロジェクトメモ","保存","消去","本番チェックと出力","確認","学習用ガイドです。重要な判断は専門家へ。"],
+      ko:["한국어","ltr","백과 및 분야","피부 및 약품","메모","점검 및 내보내기","과학·의학 백과","분야 추천","찾기","피부 관리","보기","약품 검색 (OpenFDA)","검색","프로젝트 메모","저장","지우기","점검 및 내보내기","점검","학습 참고용이며 중요한 결정은 전문가와 상담하세요."],
+      zh:["中文","ltr","百科与方向","护肤与药物","笔记","检查与导出","科学与医学百科","方向推荐","判断","护肤建议","显示","药物查询 (OpenFDA)","搜索","项目笔记","保存","清空","检查与导出","检查","仅作学习参考，关键决策请咨询专业人士。"],
+      it:["Italiano","ltr","Enciclopedia e aree","Pelle e Farmaci","Note","Verifica ed Export","Scienza e Medicina","Orientamento","Individua","Cura della pelle","Mostra","Farmaci (OpenFDA)","Cerca","Note progetto","Salva","Cancella","Verifica ed Esportazione","Verifica","Guida educativa; consulta uno specialista."],
+      pt:["Português","ltr","Enciclopédia e áreas","Pele e Fármacos","Notas","Verificação e Export","Ciência e Medicina","Orientação","Identificar","Cuidados com a pele","Mostrar","Medicamentos (OpenFDA)","Buscar","Notas do projeto","Salvar","Limpar","Verificação e Exportação","Verificar","Guia educativo; consulte um especialista."],
+      tr:["Türkçe","ltr","Ansiklopedi ve alanlar","Cilt ve İlaçlar","Notlar","Kontrol ve Dışa Aktar","Bilim ve Tıp","Alan Önerisi","Belirle","Cilt Bakımı","Göster","İlaç Arama (OpenFDA)","Ara","Proje Notları","Kaydet","Temizle","Kontrol ve Dışa Aktar","Kontrol Et","Eğitim amaçlıdır; kritik kararlarda uzmana danışın."],
+      hi:["हिन्दी","ltr","विश्वकोश और क्षेत्र","त्वचा और दवाएं","नोट्स","जांच और निर्यात","विज्ञान और चिकित्सा","क्षेत्र सुझाव","खोजें","त्वचा की देखभाल","दिखाएं","दवा खोज (OpenFDA)","खोजें","प्रोजेक्ट नोट्स","सहेजें","साफ़ करें","जांच और निर्यात","जांचें","शैक्षिक मार्गदर्शन; विशेषज्ञ से सलाह लें।"],
+      fa:["فارسی","rtl","دانشنامه و رشته‌ها","پوست و دارو","یادداشت‌ها","بررسی و خروجی","علم و پزشکی","پیشنهاد رشته","تعیین","مراقبت از پوست","نمایش","جستجوی دارو (OpenFDA)","جستجو","یادداشت‌های پروژه","ذخیره","پاک کردن","بررسی و خروجی","بررسی","راهنمای آموزشی است؛ برای تصمیم‌های حساس با متخصص مشورت کنید."],
+      ur:["اردو","rtl","انسائیکلوپیڈیا و شعبے","جلد اور ادویات","نوٹس","جانچ اور ایکسپورٹ","سائنس و طب","شعبہ تجویز","تلاش کریں","جلد کی دیکھ بھال","دکھائیں","دوا کی تلاش (OpenFDA)","تلاش","پروجیکٹ نوٹس","محفوظ کریں","صاف کریں","جانچ اور ایکسپورٹ","جانچیں","تعلیمی رہنمائی؛ ماہر سے مشورہ کریں۔"],
+      nl:["Nederlands","ltr","Encyclopedie & tracks","Huid & Medicatie","Notities","Controle & Export","Wetenschap & Geneeskunde","Trackwijzer","Bepalen","Huidverzorging","Toon","Medicatie (OpenFDA)","Zoeken","Projectnotities","Opslaan","Wissen","Controle & Export","Check","Educatieve gids; raadpleeg een specialist."],
+      pl:["Polski","ltr","Encyklopedia i kierunki","Skóra i Leki","Notatki","Kontrola i Eksport","Nauka i medycyna","Dobór kierunku","Wskaż","Pielęgnacja skóry","Pokaż","Leki (OpenFDA)","Szukaj","Notatki projektu","Zapisz","Wyczyść","Kontrola i Eksport","Sprawdź","Materiał edukacyjny; skonsultuj się ze specjalistą."],
+      sv:["Svenska","ltr","Uppslagsverk & spår","Hud & Läkemedel","Anteckningar","Kontroll & Export","Vetenskap & Medicin","Spårväljare","Hitta","Hudvård","Visa","Läkemedel (OpenFDA)","Sök","Projektanteckningar","Spara","Rensa","Kontroll & Export","Kontrollera","Utbildningsstöd; rådfråga specialist."],
+      no:["Norsk","ltr","Leksikon & spor","Hud & Medisin","Notater","Sjekk & Eksport","Vitenskap & Medisin","Sporvelger","Finn","Hudpleie","Vis","Medisiner (OpenFDA)","Søk","Prosjektnotater","Lagre","Tøm","Sjekk & Eksport","Sjekk","Kun veiledning; kontakt spesialist."],
+      da:["Dansk","ltr","Opslagsværk & spor","Hud & Medicin","Noter","Tjek & Eksport","Videnskab & Medicin","Sporvalg","Find","Hudpleje","Vis","Medicin (OpenFDA)","Søg","Projektnotater","Gem","Ryd","Tjek & Eksport","Tjek","Kun vejledning; spørg en specialist."],
+      fi:["Suomi","ltr","Tietosanakirja & alat","Iho & Lääkkeet","Muistiinpanot","Tarkistus & Vienti","Tiede & Lääketiede","Alan valinta","Etsi","Ihonhoito","Näytä","Lääkehaku (OpenFDA)","Hae","Projektin muistiinpanot","Tallenna","Tyhjennä","Tarkistus & Vienti","Tarkista","Opetuskäyttöön; kysy asiantuntijalta."],
+      el:["Ελληνικά","ltr","Εγκυκλοπαίδεια & τομείς","Δέρμα & Φάρμακα","Σημειώσεις","Έλεγχος & Εξαγωγή","Επιστήμη & Ιατρική","Επιλογή τομέα","Εντοπισμός","Φροντίδα δέρματος","Εμφάνιση","Φάρμακα (OpenFDA)","Αναζήτηση","Σημειώσεις έργου","Αποθήκευση","Καθαρισμός","Έλεγχος & Εξαγωγή","Έλεγχος","Εκπαιδευτικός οδηγός· συμβουλευτείτε ειδικό."],
+      cs:["Čeština","ltr","Encyklopedie a obory","Kůže a Léky","Poznámky","Kontrola a Export","Věda a medicína","Výběr oboru","Určit","Péče o pleť","Zobrazit","Léky (OpenFDA)","Hledat","Poznámky projektu","Uložit","Vymazat","Kontrola a Export","Zkontrolovat","Pouze výukové; poraďte se s odborníkem."],
+      ro:["Română","ltr","Enciclopedie și domenii","Piele & Medicamente","Notițe","Verificare & Export","Știință și medicină","Orientare","Identifică","Îngrijirea pielii","Arată","Medicamente (OpenFDA)","Caută","Notițe proiect","Salvează","Șterge","Verificare & Export","Verifică","Ghid educativ; consultă un specialist."],
+      hu:["Magyar","ltr","Enciklopédia és területek","Bőr & Gyógyszer","Jegyzetek","Ellenőrzés & Export","Tudomány és orvoslás","Területválasztó","Meghatároz","Bőrápolás","Mutat","Gyógyszerkereső (OpenFDA)","Keresés","Projektjegyzetek","Mentés","Törlés","Ellenőrzés & Export","Ellenőriz","Oktatási segédlet; fordulj szakértőhöz."],
+      uk:["Українська","ltr","Енциклопедія та напрями","Шкіра та ліки","Нотатки","Перевірка та експорт","Наука та медицина","Підбір напряму","Визначити","Догляд за шкірою","Показати","Ліки (OpenFDA)","Пошук","Нотатки проєкту","Зберегти","Очистити","Перевірка та експорт","Перевірити","Навчальний довідник; зверніться до фахівця."],
+      vi:["Tiếng Việt","ltr","Bách khoa & lĩnh vực","Da & Thuốc","Ghi chú","Kiểm tra & Xuất","Khoa học & Y học","Gợi ý lĩnh vực","Xác định","Chăm sóc da","Hiển thị","Tra cứu thuốc (OpenFDA)","Tìm","Ghi chú dự án","Lưu","Xóa","Kiểm tra & Xuất","Kiểm tra","Chỉ mang tính học tập; hãy hỏi chuyên gia."],
+      th:["ไทย","ltr","สารานุกรมและสาขา","ผิวและยา","บันทึก","ตรวจสอบและส่งออก","วิทย์และการแพทย์","แนะนำสาขา","ระบุ","ดูแลผิว","แสดง","ค้นหายา (OpenFDA)","ค้นหา","บันทึกโครงการ","บันทึก","ล้าง","ตรวจสอบและส่งออก","ตรวจ","เพื่อการศึกษาเท่านั้น ควรปรึกษาผู้เชี่ยวชาญ"],
+      id:["Bahasa Indonesia","ltr","Ensiklopedia & bidang","Kulit & Obat","Catatan","Cek & Ekspor","Sains & Medis","Rekomendasi Bidang","Tentukan","Perawatan Kulit","Tampilkan","Cari Obat (OpenFDA)","Cari","Catatan Proyek","Simpan","Hapus","Cek & Ekspor","Periksa","Panduan edukasi; konsultasikan dengan ahli."],
+      ms:["Bahasa Melayu","ltr","Ensiklopedia & bidang","Kulit & Ubat","Nota","Semak & Eksport","Sains & Perubatan","Cadangan Bidang","Kenalpasti","Penjagaan Kulit","Papar","Carian Ubat (OpenFDA)","Cari","Nota Projek","Simpan","Padam","Semak & Eksport","Semak","Rujukan pendidikan; rujuk pakar."],
+      sw:["Kiswahili","ltr","Ensaiklopidia & fani","Ngozi & Dawa","Vidokezo","Ukaguzi & Hamisha","Sayansi & Tiba","Chagua Fani","Tambua","Utunzaji wa Ngozi","Onyesha","Tafuta Dawa (OpenFDA)","Tafuta","Vidokezo vya Mradi","Hifadhi","Futa","Ukaguzi & Hamisha","Kagua","Mwongozo wa kujifunza; wasiliana na mtaalamu."],
+      ca:["Català","ltr","Enciclopèdia i àrees","Pell & Fàrmacs","Notes","Control & Export","Ciència i Medicina","Orientació","Identifica","Cura de la pell","Mostra","Fàrmacs (OpenFDA)","Cerca","Notes del projecte","Desa","Neteja","Control & Exportació","Verifica","Guia educativa; consulta un especialista."]
+    };
+
+    const WPS = [
+      ["royal","1. كحلي ملكي × ذهبي","radial-gradient(1000px 520px at 85% -10%,rgba(37,99,235,.34),transparent 60%),#040b16","#e7c981"],
+      ["emerald","2. زمردي أورورا","radial-gradient(1000px 550px at 80% 0%,rgba(16,185,129,.28),transparent 60%),#041314","#34d399"],
+      ["cosmos","3. سديم الفضاء","radial-gradient(1100px 550px at 20% 10%,rgba(139,92,246,.32),transparent 60%),#070514","#a78bfa"],
+      ["crimson","4. أوبسيديان × قرمزي","radial-gradient(1000px 550px at 85% 15%,rgba(225,29,72,.26),transparent 60%),#0d0609","#fb7185"],
+      ["amber","5. غروب كهرماني","radial-gradient(1000px 550px at 75% 5%,rgba(245,158,11,.28),transparent 60%),#120904","#fbbf24"],
+      ["cyan","6. سيبراني سماوي","radial-gradient(1000px 550px at 50% 0%,rgba(34,211,238,.26),transparent 60%),#03101a","#22d3ee"],
+      ["plum","7. مخملي بنفسجي","radial-gradient(1000px 550px at 15% 15%,rgba(192,38,211,.26),transparent 60%),#100516","#e879f9"],
+      ["slate","8. أردوازي قطبي","radial-gradient(1000px 550px at 80% 10%,rgba(148,163,184,.24),transparent 60%),#090e16","#cbd5e1"],
+      ["jade","9. غابة يشمية","radial-gradient(1000px 550px at 85% 10%,rgba(34,197,94,.24),transparent 60%),#05120a","#4ade80"],
+      ["rose","10. وردي ملكي","radial-gradient(1000px 550px at 80% 10%,rgba(244,63,94,.24),transparent 60%),#120610","#f472b6"],
+      ["sand","11. رمال ذهبية","radial-gradient(1000px 550px at 75% 8%,rgba(217,119,6,.26),transparent 60%),#110c05","#facc15"],
+      ["ocean","12. محيط عميق","radial-gradient(1000px 550px at 30% 0%,rgba(2,132,199,.34),transparent 60%),#020c14","#38bdf8"],
+      ["sunset","13. شفق برتقالي","radial-gradient(1000px 550px at 70% 0%,rgba(234,88,12,.30),transparent 60%),#140703","#fb923c"],
+      ["mint","14. نعناع جليدي","radial-gradient(1000px 550px at 60% 0%,rgba(45,212,191,.28),transparent 60%),#031211","#2dd4bf"],
+      ["indigo","15. نيلي فائق","radial-gradient(1000px 550px at 80% 0%,rgba(99,102,241,.32),transparent 60%),#060718","#818cf8"],
+      ["ruby","16. ياقوتي داكن","radial-gradient(1000px 550px at 20% 0%,rgba(190,18,60,.30),transparent 60%),#120408","#f43f5e"],
+      ["lime","17. أخضر نيون","radial-gradient(1000px 550px at 80% 0%,rgba(132,204,22,.24),transparent 60%),#091103","#a3e635"],
+      ["gold2","18. برونزي فاخر","radial-gradient(1000px 550px at 50% 0%,rgba(180,83,9,.28),transparent 60%),#120b04","#f59e0b"],
+      ["steel","19. فولاذ أزرق","radial-gradient(1000px 550px at 85% 0%,rgba(71,85,105,.38),transparent 60%),#06090e","#94a3b8"],
+      ["mono","20. كربون × فضي","radial-gradient(1000px 550px at 50% 0%,rgba(255,255,255,.12),transparent 60%),#050507","#e2e8f0"]
+    ];
+
+    const ITEMS = [
+      "البرمجة والهندسة البرمجية / Software Engineering — Git, APIs, System Design",
+      "الأمن السيبراني / Cybersecurity — Network Defense, Threat Analysis, Cryptography",
+      "الذكاء الاصطناعي والبيانات / AI & Data Science — ML, Prompts, Evaluation",
+      "الشبكات والأنظمة / Systems & Cloud — Linux, Containers, Edge Computing",
+      "إمحوتب (~2600 ق.م) / Imhotep — Early Medicine",
+      "أبقراط (~400 ق.م) / Hippocrates — Medical Ethics",
+      "الرازي وابن سينا وابن النفيس / Avicenna & Ibn al-Nafis",
+      "ألكسندر فلمنج (1928) / Alexander Fleming — Penicillin",
+      "MRI, CT, ECG, Ventilator, AED — Modern Devices",
+      "Gray's Anatomy, Guyton, Harrison, Brunner Nursing",
+      "Obstetrics & Anatomy — 4 Labor Stages & Differences"
+    ];
+
+    const TRACKS = [
+      { re:/برمج|كود|مطور|ويب|تطبيق|فني|software|code|dev|web|prog/, title:"هندسة البرمجيات وتطوير الأنظمة / Software Engineering", next:"ابدأ بـ Git، هياكل البيانات، وبناء مشروع PWA كامل." },
+      { re:/أمن|سيبر|اختراق|حماية|تشفير|cyber|sec|infosec|SOC/, title:"الأمن السيبراني والدفاع الرقمي / Cybersecurity", next:"ابدأ بالشبكات (TCP/IP)، Linux، وتحليل الثغرات والسجلات." },
+      { re:/ذكاء|تعلم آلي|بيانات|ai|ml|data|llm/, title:"الذكاء الاصطناعي وهندسة البيانات / AI & Data", next:"ركّز على الإحصاء، بايثون، وتقييم النماذج." },
+      { re:/شبك|سحاب|خوادم|لينكس|network|cloud|devops|server/, title:"البنية التحتية والشبكات / Cloud & DevOps", next:"تعلّم Docker، CI/CD، ومراقبة الأداء والطاقة." },
+      { re:/هندس|ميكان|كهرب|روبوت|صاروخ|eng|mech|elec|robot/, title:"الهندسة التطبيقية والروبوتات / Applied Engineering", next:"جرّب محاكي الدوائر والصواريخ وادرس الميكانيكا." },
+      { re:/تشوه|وجه|ندب|حروق|face|scar|burn/, title:"جراحة التجميل والترميم / Plastic & Reconstructive Surgery", next:"تقييم دقيق للأنسجة ومتابعة جراحية متخصصة." },
+      { re:/جلد|جفاف|بشرة|skin|acne|derm/, title:"الأمراض الجلدية / Dermatology", next:"فحص نوع البشرة وتجنّب المهيجات." },
+      { re:/طب|صيدل|تمريض|قلب|med|clinic|nurs|cardio/, title:"العلوم الطبية والصحية / Medical & Health Sciences", next:"مراجعة الأعراض مع طبيب مختص واستخدام OpenFDA للمعلومات." }
+    ];
+
+    const store = { get:(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}} };
+    langSel.innerHTML = Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
+    wpSel.innerHTML = WPS.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join("");
+
+    let curLang = "ar", xp = Number(store.get("im_xp","0"))||0;
+    function addXp(n){ xp += n; store.set("im_xp",String(xp)); xpView.textContent = `XP: ${xp}`; }
+    function resetXp(){ xp = 0; store.set("im_xp","0"); xpView.textContent = "XP: 0"; }
+
+    function applyLang(k) {
+      curLang = LANGS[k] ? k : "ar";
+      const L = LANGS[curLang];
+      document.documentElement.lang = curLang;
+      document.documentElement.dir = L[1];
+      tMed.textContent = L[2]; tCare.textContent = L[3]; tNotes.textContent = L[4]; tGuard.textContent = L[5];
+      hMed.textContent = L[6]; hTri.textContent = L[7]; btnRoute.textContent = L[8];
+      hSkin.textContent = L[9]; btnSkin.textContent = L[10]; hDrug.textContent = L[11];
+      btnDrug.textContent = L[12]; hNotes.textContent = L[13]; btnSave.textContent = L[14];
+      btnClear.textContent = L[15]; hGuard.textContent = L[16]; btnGuard.textContent = L[17];
+      triageOut.textContent = L[18]; skinOut.textContent = L[18]; drugOut.textContent = L[18];
+      store.set("im_lang", curLang);
+    }
+    function applyWp(k) {
+      const w = WPS.find(x=>x[0]===k) || WPS[0];
+      document.body.style.background = w[2];
+      document.documentElement.style.setProperty("--accent", w[3]);
+      store.set("im_wp", w[0]);
+    }
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+      document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="tab-"+name));
+    }
+    function renderMed() {
+      const q = (medQ.value||"").trim().toLowerCase();
+      medList.innerHTML = ITEMS.filter(x=>!q||x.toLowerCase().includes(q)).map(x=>`<div class="item">${x}</div>`).join("");
+    }
+    function routeDoc() {
+      const raw = (trInput.value||"").trim();
+      const t = raw.toLowerCase();
+      const hit = TRACKS.find(tr => tr.re.test(t));
+      if (hit) {
+        triageOut.textContent = `${hit.title}\n${hit.next}\n${LANGS[curLang][18]}`;
+      } else {
+        const label = raw || "تخصص عام";
+        triageOut.textContent = `مسار مخصص: ${label}\nالخطوة المقترحة: حدّد الأساسيات النظرية + مشروع تطبيقي صغير + مراجعة مع مرشد أو مختص في المجال.\n${LANGS[curLang][18]}`;
+      }
+    }
+    function showSkin() {
+      const tips = { dry:"Ceramide + Vitamin E + Aloe Vera", oily:"Gentle Cleanser + Niacinamide + Green Tea", combo:"T-Zone balance + Vitamin C + Chamomile", sens:"Patch test + Vitamin B5 + Soothing cream" };
+      skinOut.textContent = `${tips[skinSel.value]}\n${LANGS[curLang][18]}`;
+    }
+    async function searchDrug() {
+      const d = (drugInput.value||"").trim(); if (!d) return;
+      drugOut.textContent = "...";
+      try {
+        const r = await fetch(`https://api.fda.gov/drug/label.json?search=openfda.generic_name:"${encodeURIComponent(d)}"&limit=1`);
+        const j = await r.json(); const it = j.results?.[0];
+        drugOut.textContent = `${it?.openfda?.generic_name?.[0]||d}\n${(it?.warnings?.[0]||it?.purpose?.[0]||"See official leaflet.").slice(0,260)}`;
+      } catch { drugOut.textContent = "OpenFDA unreachable; consult a pharmacist/doctor."; }
+    }
+
+    function launchRocket() {
+      const f = +fuelRng.value, a = +angRng.value;
+      const score = Math.round(f * Math.sin(a * Math.PI / 180));
+      const ok = score >= 62;
+      addXp(ok ? 25 : 10);
+      rocketOut.textContent = ok
+        ? `نجاح المدار! مؤشر الدفع: ${score} (الجاذبية تم تجاوزها). +25 XP`
+        : `سقوط مبكر! مؤشر الدفع: ${score} — ارفع الوقود أو اضبط الزاوية قرب 75°-85°. +10 XP`;
+    }
+    function simTriage() {
+      const map = {
+        burn:"تبريد بماء جارٍ فاتر 15-20 دقيقة دون ثلج، ثم تغطية معقمة.",
+        hypo:"إعطاء مصدر سكر سريع إذا كان الوعي مستقراً ومتابعة العلامات.",
+        bleed:"ضغط مباشر نظيف ثابت ورفع الطرف المصاب عند الإمكان."
+      };
+      addXp(20);
+      caseOut.textContent = `${map[caseSel.value]}\n${LANGS[curLang][18]} (+20 XP)`;
+    }
+
+    let board = [], selIdx = null;
+    const INIT_BOARD = [
+      "♜","♞","♝","♛","♚","♝","♞","♜",
+      "♟","♟","♟","♟","♟","♟","♟","♟",
+      "","","","","","","","",
+      "","","","","","","","",
+      "","","","","","","","",
+      "","","","","","","","",
+      "♙","♙","♙","♙","♙","♙","♙","♙",
+      "♖","♘","♗","♕","♔","♗","♘","♖"
+    ];
+    function initChess() { board = [...INIT_BOARD]; selIdx = null; chessStatus.textContent = "اختر قطعة ثم المربع"; renderChess(); }
+    function renderChess() {
+      chessBoard.innerHTML = "";
+      board.forEach((p,i)=>{
+        const r = Math.floor(i/8), c = i%8;
+        const d = document.createElement("div");
+        d.className = `sq ${(r+c)%2===0?"light":"dark"} ${selIdx===i?"sel":""}`;
+        d.textContent = p;
+        d.onclick = () => {
+          if (selIdx === null) { if (p) { selIdx = i; renderChess(); } }
+          else {
+            if (selIdx !== i) { board[i] = board[selIdx]; board[selIdx] = ""; addXp(5); chessStatus.textContent = "نقلة مسجلة (+5 XP)"; }
+            selIdx = null; renderChess();
+          }
+        };
+        chessBoard.appendChild(d);
+      });
+    }
+    function checkLogic() {
+      const v = Number(logicAns.value);
+      if (v === 30) { addXp(30); logicOut.textContent = "ممتاز! الفروق (+4, +6, +8, +10) → 30. +30 XP"; }
+      else logicOut.textContent = "جرّب مرة أخرى: احسب الفرق بين كل رقم واللي بعده.";
+    }
+    function calcCircuit() {
+      const V = Math.max(0, +voltIn.value||0), R = Math.max(0.1, +ohmIn.value||1);
+      const I = (V/R).toFixed(2), P = (V*V/R).toFixed(2);
+      addXp(15);
+      circuitOut.textContent = `التيار I = ${I} A | القدرة P = ${P} W (+15 XP)`;
+    }
+    function simBio() {
+      const m = {
+        mitosis:"خلية أم (2n) ← خليتان متطابقتان (2n) للحفاظ على المادة الوراثية.",
+        mutation:"الانتخاب يفضّل الصفات الملائمة للبرودة عبر أجيال متعاقبة.",
+        osmosis:"انتقال الماء من التركيز الأقل ملوحة إلى الأعلى عبر الغشاء."
+      };
+      addXp(20);
+      bioOut.textContent = `${m[bioSel.value]} (+20 XP)`;
+    }
+    let eco = { energy:60, budget:100, tech:10 };
+    function stepEco(act) {
+      if (act==="solar") { eco.energy+=20; eco.budget-=15; eco.tech+=5; }
+      else { eco.tech+=15; eco.energy-=15; eco.budget-=10; }
+      addXp(15);
+      ecoOut.textContent = `طاقة: ${eco.energy} | ميزانية: ${eco.budget} | تقنية: ${eco.tech} (+15 XP)`;
+    }
+    const QUIZ = [
+      { q:"مكتشف البنسلين عام 1928؟", o:["فلمنج","باستور","كوري"], a:0 },
+      { q:"الجهاز المسؤول عن قياس النشاط الكهربائي للقلب؟", o:["ECG","MRI","CT"], a:0 },
+      { q:"وحدة قياس المقاومة الكهربائية؟", o:["أوم","فولت","واط"], a:0 }
+    ];
+    let qi = 0;
+    function renderQuiz() {
+      const item = QUIZ[qi % QUIZ.length];
+      quizQ.textContent = item.q;
+      quizOpts.innerHTML = "";
+      item.o.forEach((txt,idx)=>{
+        const b = document.createElement("button");
+        b.className = "ghost"; b.textContent = txt;
+        b.onclick = () => {
+          if (idx === item.a) { addXp(25); quizOut.textContent = "إجابة صحيحة! +25 XP"; }
+          else quizOut.textContent = `الإجابة الصحيحة: ${item.o[item.a]}`;
+          qi++; setTimeout(renderQuiz, 900);
+        };
+        quizOpts.appendChild(b);
+      });
+    }
+
+    function saveNotes(){ store.set("im_notes",notesArea.value); alert("OK"); }
+    function clearNotes(){ notesArea.value=""; store.set("im_notes",""); }
+    function runGuard(){
+      guardOut.textContent = `Online: ${navigator.onLine} | HTTPS/Local: ${location.protocol==="https:"||location.hostname==="localhost"} | Languages: ${Object.keys(LANGS).length} | Themes: ${WPS.length} | Games: 8 | XP: ${xp}`;
+    }
+    function exportJson(){
+      const b = new Blob([JSON.stringify({app:"ImpactMirror Nexus v7.4",lang:curLang,theme:wpSel.value,xp,notes:notesArea.value,time:new Date().toISOString()},null,2)],{type:"application/json"});
+      const a = document.createElement("a"); a.href=URL.createObjectURL(b); a.download="impactmirror-nexus-v7.4.json"; a.click();
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+    }
+
+    medQ.oninput = renderMed; renderMed(); initChess(); renderQuiz(); stepEco("solar"); runGuard();
+    xpView.textContent = `XP: ${xp}`;
+    notesArea.value = store.get("im_notes","");
+    const sl = store.get("im_lang","ar"); langSel.value = sl; applyLang(sl);
+    const sw = store.get("im_wp","royal"); wpSel.value = sw; applyWp(sw);
+  </script>
+</body>
+</html>
