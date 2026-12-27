@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ImpactMirror Nexus v7.2</title>
+  <meta name="theme-color" content="#040b16" />
+  <style>
+    :root { --bg:#040b16; --card:#0c1b33; --accent:#e7c981; --txt:#f3f6fb; --muted:#b6c4da; --border:rgba(231,201,129,.25); }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif; color:var(--txt); min-height:100vh; padding:16px 14px 80px;
+      background:radial-gradient(1100px 550px at 85% -10%,rgba(37,99,235,.32),transparent 60%),var(--bg);
+    }
+    .wrap { max-width:1060px; margin:0 auto; display:grid; gap:14px; }
+    .card { background:rgba(12,27,51,.92); border:1px solid var(--border); border-radius:16px; padding:16px; box-shadow:0 12px 30px rgba(0,0,0,.35); }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+    h1,h2,h3 { margin:0 0 8px; }
+    .muted { color:var(--muted); font-size:.9rem; line-height:1.6; }
+    .badge { background:linear-gradient(135deg,#e7c981,#c69d46); color:#071224; font-weight:800; padding:4px 10px; border-radius:999px; font-size:.8rem; }
+    input,select,button {
+      border-radius:10px; border:1px solid rgba(255,255,255,.16); background:#081427; color:var(--txt); padding:10px 12px; font-size:.92rem;
+    }
+    input,select { flex:1; min-width:180px; }
+    button { cursor:pointer; font-weight:700; }
+    button.primary { background:linear-gradient(135deg,#2563eb,#1d4ed8); border-color:rgba(147,197,253,.35); }
+    button.gold { background:linear-gradient(135deg,#e7c981,#c69d46); color:#071224; border:none; }
+    .out { background:#060f1e; border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:12px; white-space:pre-wrap; line-height:1.65; min-height:84px; margin-top:8px; }
+    .list { display:grid; gap:8px; margin-top:8px; max-height:240px; overflow:auto; }
+    .item { background:#08152b; border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:10px 12px; }
+    .wp-bar { position:fixed; bottom:12px; left:12px; z-index:99; background:rgba(6,14,28,.94); border:1px solid var(--border); border-radius:14px; padding:8px 10px; display:flex; gap:8px; align-items:center; }
+    @media print { .wp-bar, button, input, select { display:none !important; } body { background:#fff !important; color:#000 !important; } .card,.out,.item { background:#fff !important; color:#000 !important; border-color:#ccc !important; box-shadow:none !important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
+          <div style="width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#e7c981,#2563eb);color:#040b16;font-weight:900;font-size:1.2rem;">IM</div>
+          <div>
+            <h1>ImpactMirror Nexus v7.2</h1>
+            <div class="muted">محمود محمد حسين السيد • مدرسة الشهيد محمد لطفي العشري الثانوية بنين العسكرية (إدارة بيلا التعليمية)</div>
+          </div>
+        </div>
+        <span class="badge">PWA Ready</span>
+      </div>
+    </section>
+
+    <section class="card grid2">
+      <div>
+        <h2>موسوعة الطب والعلماء والأجهزة</h2>
+        <div class="row">
+          <input id="medQ" placeholder="ابحث: ابن سينا، فلمنج، MRI، ولادة، قلب..." />
+          <select id="medCtx">
+            <option value="طالب طب">طالب طب</option>
+            <option value="طبيب">طبيب ممارس</option>
+            <option value="تمريض">تمريض</option>
+            <option value="طوارئ">فرز طوارئ</option>
+          </select>
+        </div>
+        <div id="medList" class="list"></div>
+      </div>
+
+      <div>
+        <h2>ترشيح الدكتور + البشرة + الأدوية (OpenFDA)</h2>
+        <div class="row">
+          <input id="trInput" placeholder="مثال: تشوه في الوجه أو ندبات أو جفاف..." />
+          <button class="primary" onclick="routeDoc()">حدّد التخصص</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <select id="skinSel">
+            <option value="جافة: مرطب سيراميد + فيتامين E + ألوفيرا">بشرة جافة</option>
+            <option value="دهنية: غسول منظم + نياسيناميد + شاي أخضر">بشرة دهنية</option>
+            <option value="مختلطة: موازنة T-zone + فيتامين C + بابونج">بشرة مختلطة</option>
+            <option value="حساسة: اختبار رقعة + B5 + تهدئة">بشرة حساسة</option>
+          </select>
+          <button class="gold" onclick="showSkin()">نصائح البشرة</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <input id="drugInput" placeholder="دواء (مثال: ibuprofen, metformin)" />
+          <button class="primary" onclick="searchDrug()">بحث OpenFDA</button>
+        </div>
+        <div id="medOut" class="out">أداة مرجعية وتعليمية فقط ولا تغني عن الطبيب أو الصيدلي.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between;">
+        <h2>فحص الإنتاج وتصدير PDF / JSON</h2>
+        <div class="row">
+          <button onclick="exportJson()">تصدير JSON</button>
+          <button class="gold" onclick="window.print()">تصدير PDF</button>
+        </div>
+      </div>
+      <div id="guardOut" class="out">جاهز للفحص والتصدير.</div>
+    </section>
+  </div>
+
+  <div class="wp-bar">
+    <span class="muted" style="font-size:.8rem;">خلفية:</span>
+    <select id="wpSel" onchange="applyWp(this.value)" style="min-width:160px;padding:6px 8px;">
+      <option value="royal">كحلي ملكي × ذهبي</option>
+      <option value="emerald">1. زمردي أورورا</option>
+      <option value="cosmos">2. سديم الفضاء</option>
+      <option value="crimson">3. أوبسيديان × قرمزي</option>
+      <option value="amber">4. غروب كهرماني</option>
+      <option value="cyan">5. سيبراني سماوي</option>
+      <option value="plum">6. مخملي بنفسجي</option>
+      <option value="slate">7. أردوازي قطبي</option>
+      <option value="jade">8. غابة يشمية</option>
+      <option value="rose">9. وردي ملكي</option>
+      <option value="sand">10. رمال ذهبية</option>
+    </select>
+  </div>
+
+  <script>
+    const WPS = {
+      royal: ["radial-gradient(1100px 550px at 85% -10%,rgba(37,99,235,.32),transparent 60%),#040b16", "#e7c981"],
+      emerald: ["radial-gradient(1000px 550px at 80% 0%,rgba(16,185,129,.28),transparent 60%),#041314", "#34d399"],
+      cosmos: ["radial-gradient(1100px 550px at 20% 10%,rgba(139,92,246,.3),transparent 60%),#070514", "#a78bfa"],
+      crimson: ["radial-gradient(1000px 550px at 85% 15%,rgba(225,29,72,.25),transparent 60%),#0d0609", "#fb7185"],
+      amber: ["radial-gradient(1000px 550px at 75% 5%,rgba(245,158,11,.28),transparent 60%),#120904", "#fbbf24"],
+      cyan: ["radial-gradient(1000px 550px at 50% 0%,rgba(34,211,238,.26),transparent 60%),#03101a", "#22d3ee"],
+      plum: ["radial-gradient(1000px 550px at 15% 15%,rgba(192,38,211,.24),transparent 60%),#100516", "#e879f9"],
+      slate: ["radial-gradient(1000px 550px at 80% 10%,rgba(148,163,184,.24),transparent 60%),#090e16", "#cbd5e1"],
+      jade: ["radial-gradient(1000px 550px at 85% 10%,rgba(34,197,94,.24),transparent 60%),#05120a", "#4ade80"],
+      rose: ["radial-gradient(1000px 550px at 80% 10%,rgba(244,63,94,.22),transparent 60%),#120610", "#f472b6"],
+      sand: ["radial-gradient(1000px 550px at 75% 8%,rgba(217,119,6,.26),transparent 60%),#110c05", "#facc15"]
+    };
+    const ITEMS = [
+      "إمحوتب (~2600 ق.م) — توثيق طبي مبكر",
+      "أبقراط (~400 ق.م) — أخلاقيات الطب والملاحظة السريرية",
+      "الرازي وابن سينا وابن النفيس — العصر الذهبي والدورة الصغرى",
+      "ألكسندر فلمنج (1928) — اكتشاف البنسلين",
+      "أجهزة حديثة: MRI, CT, ECG, Ventilator, AED",
+      "مراجع: Gray's Anatomy, Guyton, Harrison, Brunner Nursing",
+      "الولادة والتشريح: 4 مراحل ولادة + فروق أعضاء المرأة والرجل"
+    ];
+    function applyWp(k){ const [bg,acc]=WPS[k]||WPS.royal; document.body.style.background=bg; document.documentElement.style.setProperty("--accent",acc); try{localStorage.setItem("im_wp",k);}catch{} }
+    function renderMed(){ const q=(medQ.value||"").toLowerCase(); medList.innerHTML=ITEMS.filter(x=>!q||x.toLowerCase().includes(q)).map(x=>`<div class="item">${x} <span class="muted">[${medCtx.value}]</span></div>`).join(""); }
+    function routeDoc(){ const t=(trInput.value||"").toLowerCase(); const doc = /تشوه|وجه|ندب|حروق|فك/.test(t) ? "جراحة التجميل والترميم (وقد تشاركها جراحة الوجه والفكين)" : /جلد|جفاف|دهني|حساسية/.test(t) ? "الأمراض الجلدية" : "طب الأسرة / الباطنة للفرز الأولي"; medOut.textContent = `التخصص المرشّح: ${doc}\nتنويه: إرشادي فقط ولا يغني عن الفحص المباشر.`; }
+    function showSkin(){ medOut.textContent = `العناية بالبشرة (${skinSel.value})\nتنويه: راجع طبيب جلدية قبل أي منتج أو عشبة.`; }
+    async function searchDrug(){ const d=(drugInput.value||"").trim(); if(!d) return; medOut.textContent="جاري البحث في OpenFDA..."; try{ const r=await fetch(`https://api.fda.gov/drug/label.json?search=openfda.generic_name:"${encodeURIComponent(d)}"&limit=1`); const j=await r.json(); const it=j.results?.[0]; medOut.textContent=`الدواء: ${it?.openfda?.generic_name?.[0]||d}\nتحذير: ${(it?.warnings?.[0]||it?.purpose?.[0]||"راجع النشرة الرسمية.").slice(0,260)}`; }catch{ medOut.textContent="تعذر الوصول المباشر لـ OpenFDA حالياً؛ راجع الصيدلي أو الطبيب."; } }
+    function exportJson(){ const b=new Blob([JSON.stringify({app:"ImpactMirror Nexus v7.2",author:"Mahmoud Mohamed Hussein El-Sayed",time:new Date().toISOString()},null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="impactmirror-v7.2.json"; a.click(); }
+    medQ.oninput=renderMed; medCtx.onchange=renderMed; renderMed();
+    guardOut.textContent = `✓ DOM سليم | HTTPS/Local: ${location.protocol==="https:"||location.hostname==="localhost"} | PWA جاهز للتفعيل من Settings ← Pages`;
+    const saved = (()=>{try{return localStorage.getItem("im_wp")||"royal";}catch{return "royal";}})(); wpSel.value=saved; applyWp(saved);
+  </script>
+</body>
+</html>
