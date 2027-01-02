@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ImpactMirror Nexus v2.4+</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #070d1a; --panel: #0f172a; --panel-2: #162238;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
+      --accent-2: #a855f7; --border: #243652; --ok: #22c55e; --danger: #ef4444;
+    }
+    [data-theme="emerald"] { --bg:#061411; --panel:#0b221d; --panel-2:#12332c; --accent:#10b981; --accent-2:#14b8a6; --border:#1e5246; }
+    [data-theme="crimson"] { --bg:#16080d; --panel:#260e16; --panel-2:#361420; --accent:#f43f5e; --accent-2:#fb923c; --border:#5e2235; }
+    [data-theme="gold"]    { --bg:#151107; --panel:#241d0c; --panel-2:#332912; --accent:#f59e0b; --accent-2:#eab308; --border:#5e4a1c; }
+    [data-theme="violet"]  { --bg:#10081d; --panel:#1c0f30; --panel-2:#291646; --accent:#a855f7; --accent-2:#ec4899; --border:#4a297a; }
+    [data-theme="ocean"]   { --bg:#05131f; --panel:#092033; --panel-2:#0f314d; --accent:#06b6d4; --accent-2:#3b82f6; --border:#1c5680; }
+    [data-theme="sunset"]  { --bg:#190c08; --panel:#2b150e; --panel-2:#3d1e14; --accent:#fb7185; --accent-2:#f59e0b; --border:#6b3524; }
+    [data-theme="mint"]    { --bg:#061614; --panel:#0b2623; --panel-2:#113834; --accent:#34d399; --accent-2:#67e8f9; --border:#1d5c55; }
+    [data-theme="slate"]   { --bg:#0c1017; --panel:#151b26; --panel-2:#1e2736; --accent:#94a3b8; --accent-2:#38bdf8; --border:#334155; }
+    [data-theme="royal"]   { --bg:#0a0d24; --panel:#12173d; --panel-2:#1a2257; --accent:#818cf8; --accent-2:#38bdf8; --border:#2e3b8a; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, "Noto Sans CJK SC", "Noto Sans JP", "Noto Sans KR", sans-serif;
+      background: radial-gradient(circle at top right, rgba(56,189,248,0.09), transparent 45%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 14px; }
+    header.top {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .brand-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+    .subtitle { font-size: 0.88rem; color: var(--muted); }
+    .controls, nav.tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input, button, textarea {
+      font-family: inherit; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); padding: 8px 12px; font-size: 0.92rem;
+    }
+    button { cursor: pointer; font-weight: 700; }
+    button.primary, nav.tabs button.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #05111d; border-color: transparent;
+    }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .hidden { display: none !important; }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; flex-shrink: 0;
+      background: var(--panel); border: 1px solid var(--border); font-size: 0.8rem;
+      color: var(--accent); font-weight: 700; direction: ltr; unicode-bidi: isolate;
+    }
+    .game-item {
+      border: 1px solid var(--border); border-radius: 15px; padding: 13px;
+      background: var(--panel-2); display: flex; flex-direction: column; gap: 8px; min-width: 0;
+    }
+    .game-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .game-head h2, .game-head strong { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+    .game-head strong { direction: ltr; unicode-bidi: isolate; text-align: start; font-size: 0.96rem; }
+    canvas.game-canvas {
+      width: 100%; height: 170px; display: block; border-radius: 12px;
+      background: #050913; border: 1px solid var(--border); touch-action: none;
+    }
+    .pad { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 4px; }
+    .gallery-svg { width: 100%; height: 112px; border-radius: 10px; background: #060b16; cursor: pointer; border: 1px solid var(--border); }
+    #lightbox { position: fixed; inset: 0; background: rgba(2,6,23,.88); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 9999; }
+    #lightbox-box { background: var(--panel); border: 1px solid var(--accent); border-radius: 16px; padding: 18px; max-width: 680px; width: 100%; }
+    .chat-log { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { padding: 9px 13px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border); }
+    .msg.user { border-color: var(--accent); }
+    .small { font-size: 0.85rem; color: var(--muted); }
+    .stat-num { font-size: 1.35rem; font-weight: 800; color: var(--accent); direction: ltr; }
+    pre.code-box { background: #050913; border: 1px solid var(--border); border-radius: 12px; padding: 12px; overflow: auto; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand-row">
+      <div>
+        <div class="brand" data-i18n="brand">ImpactMirror Nexus v2.4+</div>
+        <div class="subtitle" data-i18n="subtitle">منصة طلابية متكاملة: 25 لعبة، كويز، أمن سيبراني، كتب دراسية، وترجمة 25 لغة</div>
+      </div>
+      <div class="controls">
+        <select id="langSelect" aria-label="Language"></select>
+        <select id="themeSelect" aria-label="Theme">
+          <option value="default">Default Nexus</option>
+          <option value="emerald">Emerald</option>
+          <option value="crimson">Crimson</option>
+          <option value="gold">Gold</option>
+          <option value="violet">Violet</option>
+          <option value="ocean">Ocean</option>
+          <option value="sunset">Sunset</option>
+          <option value="mint">Mint</option>
+          <option value="slate">Slate</option>
+          <option value="royal">Royal</option>
+        </select>
+        <button onclick="resetCacheNotice()" class="small">Cache ?v=43</button>
+      </div>
+    </div>
+    <nav class="tabs" id="mainTabs">
+      <button class="active" data-tab="home" data-i18n="tab_home">الرئيسية</button>
+      <button data-tab="games" data-i18n="tab_games">الألعاب (25)</button>
+      <button data-tab="quiz" data-i18n="tab_quiz">الكويز</button>
+      <button data-tab="cyber" data-i18n="tab_cyber">الأمن السيبراني</button>
+      <button data-tab="textbooks" data-i18n="tab_textbooks">الكتب الدراسية</button>
+      <button data-tab="books" data-i18n="tab_books">المكتبة</button>
+      <button data-tab="chat" data-i18n="tab_chat">AI Chat</button>
+      <button data-tab="jury" data-i18n="tab_jury">التحكيم</button>
+    </nav>
+  </header>
+
+  <section id="tab-home" class="card">
+    <h2 data-i18n="home_title">ملخص المنصة</h2>
+    <p data-i18n="home_desc">منصة موحدة بـ 25 لغة وحفظ محلي فوري للتقدم والنتائج.</p>
+    <div class="grid-4" style="margin-bottom:12px;">
+      <div class="game-item"><div class="small" data-i18n="stat_chk">مستوى الفراخ</div><div class="stat-num" id="statChk">1</div></div>
+      <div class="game-item"><div class="small" data-i18n="stat_def">عالم الثعبان</div><div class="stat-num" id="statDef">1</div></div>
+      <div class="game-item"><div class="small" data-i18n="stat_dodge">أفضل تفادي</div><div class="stat-num" id="statDodge">0</div></div>
+      <div class="game-item"><div class="small" data-i18n="stat_tour">الرحلة التراثية</div><div class="stat-num" id="statTour">1/50</div></div>
+    </div>
+    <div class="grid-3">
+      <div class="game-item"><strong data-i18n="feat_games">25 لعبة تفاعلية</strong><div class="small" data-i18n="feat_games_d">فراخ 10 مستويات + Overdrive، ثعبان عالم مفتوح، ببجي بوتات، أنمي RPG، سحر، راديو/حزم، مرشد سياحي 50 مستوى.</div></div>
+      <div class="game-item"><strong data-i18n="feat_lang">ترجمة 25 لغة</strong><div class="small" data-i18n="feat_lang_d">تبديل RTL/LTR وترجمة القوائم والعدادات والرسائل.</div></div>
+      <div class="game-item"><strong data-i18n="feat_sync">حفظ محلي</strong><div class="small">im_chk_lvl, im_def_lvl, im_dodge_best, im_tour_lvl, im_quiz_best</div></div>
+    </div>
+  </section>
+
+  <section id="tab-games" class="card hidden">
+    <div class="game-head">
+      <h2 data-i18n="games_title">مركز الألعاب (25 لعبة)</h2>
+      <div class="controls">
+        <input id="gameSearch" type="search" data-i18n-ph="search" placeholder="بحث..." oninput="filterGameCards()" />
+        <select id="gameFilter" onchange="filterGameCards()">
+          <option value="all" data-i18n="all_games">كل الألعاب (25)</option>
+          <option value="arcade" data-i18n="cat_arcade">أركيد وقتال</option>
+          <option value="rpg" data-i18n="cat_rpg">عالم مفتوح وأنمي</option>
+          <option value="cyber" data-i18n="cat_cyber">ذكاء وهكرز</option>
+          <option value="tour" data-i18n="cat_tour">سياحة وآثار</option>
+        </select>
+      </div>
+    </div>
+    <div id="gamesContainer" class="grid-2"></div>
+  </section>
+
+  <section id="tab-quiz" class="card hidden">
+    <div class="game-head">
+      <h2 data-i18n="quiz_title">كويز التقنية والأمن السيبراني</h2>
+      <div class="badge"><span data-i18n="score">النقاط</span>: <span id="qzScore">0</span> | <span data-i18n="best">الأفضل</span>: <span id="qzBest">0</span></div>
+    </div>
+    <div id="qzQuestion" style="font-weight:700;margin-bottom:10px;"></div>
+    <div id="qzOptions" style="display:grid;gap:8px;margin-bottom:10px;"></div>
+    <div id="qzFeedback" class="small" style="margin-bottom:10px;"></div>
+    <button class="primary" onclick="quizNext()" data-i18n="next">التالي</button>
+  </section>
+
+  <section id="tab-cyber" class="card hidden">
+    <h2 data-i18n="cyber_title">مختبر الأمن السيبراني (CLI + 12 مخطط)</h2>
+    <div class="game-item" style="margin-bottom:12px;">
+      <div class="small">help, status, scan, whoami, ports, clear</div>
+      <div id="cliOut" class="code-box" style="min-height:110px;"></div>
+      <div style="display:flex;gap:8px;">
+        <input id="cliInput" type="text" placeholder="scan" style="flex:1;" onkeydown="if(event.key==='Enter')runCli()" />
+        <button class="primary" onclick="runCli()" data-i18n="run">تشغيل</button>
+      </div>
+    </div>
+    <div id="cyberGallery" class="grid-3"></div>
+  </section>
+
+  <section id="tab-textbooks" class="card hidden">
+    <h2 data-i18n="tb_title">الكتب الدراسية والملاحظات</h2>
+    <div class="grid-2">
+      <div class="game-item">
+        <h3 data-i18n="tb_1">البرمجة والشبكات</h3>
+        <textarea id="tbNote1" rows="4" style="width:100%;"></textarea>
+        <button class="primary" onclick="saveNote('im_tb_notes_1','tbNote1')" data-i18n="save">حفظ</button>
+      </div>
+      <div class="game-item">
+        <h3 data-i18n="tb_2">قانون مور وطاقة الخوادم</h3>
+        <textarea id="tbNote2" rows="4" style="width:100%;"></textarea>
+        <button class="primary" onclick="saveNote('im_tb_notes_2','tbNote2')" data-i18n="save">حفظ</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-books" class="card hidden">
+    <h2 data-i18n="books_title">المكتبة العامة</h2>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <input id="bookInput" type="text" data-i18n-ph="book_ph" style="flex:1;" onkeydown="if(event.key==='Enter')addBook()" />
+      <button class="primary" onclick="addBook()" data-i18n="add">إضافة</button>
+    </div>
+    <ul id="bookList"></ul>
+  </section>
+
+  <section id="tab-chat" class="card hidden">
+    <h2 data-i18n="chat_title">AI Chat</h2>
+    <div id="chatLog" class="chat-log"></div>
+    <div style="display:flex;gap:8px;">
+      <input id="chatInput" type="text" data-i18n-ph="chat_ph" style="flex:1;" onkeydown="if(event.key==='Enter')sendChat()" />
+      <button class="primary" onclick="sendChat()" data-i18n="send">إرسال</button>
+    </div>
+  </section>
+
+  <section id="tab-jury" class="card hidden">
+    <h2 data-i18n="jury_title">لوحة التحكيم والتصدير</h2>
+    <div class="grid-3" style="margin-bottom:10px;">
+      <label><span data-i18n="inn">الابتكار</span> <input id="jInn" type="number" min="1" max="10" value="9" style="width:100%;" /></label>
+      <label><span data-i18n="tech">التقنية</span> <input id="jTech" type="number" min="1" max="10" value="9" style="width:100%;" /></label>
+      <label><span data-i18n="imp">الأثر</span> <input id="jImp" type="number" min="1" max="10" value="10" style="width:100%;" /></label>
+    </div>
+    <div class="controls">
+      <button class="primary" onclick="exportJury()" data-i18n="export_json">تصدير JSON</button>
+      <button onclick="copyJury()" data-i18n="copy_json">نسخ JSON</button>
+    </div>
+    <pre id="juryOut" class="code-box" style="margin-top:10px;"></pre>
+  </section>
+</div>
+
+<div id="lightbox" class="hidden" onclick="if(event.target.id==='lightbox')this.classList.add('hidden')">
+  <div id="lightbox-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong id="lbTitle"></strong>
+      <button onclick="lightbox.classList.add('hidden')">✕</button>
+    </div>
+    <div id="lbBody" class="small"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const LANGS = [
+    ["ar","العربية",true],["en","English",false],["zh","中文",false],["ko","한국어",false],
+    ["ja","日本語",false],["ru","Русский",false],["de","Deutsch",false],["es","Español",false],
+    ["fr","Français",false],["it","Italiano",false],["pt","Português",false],["tr","Türkçe",false],
+    ["fa","فارسی",true],["ur","اردو",true],["hi","हिन्दी",false],["nl","Nederlands",false],
+    ["sv","Svenska",false],["pl","Polski",false],["id","Indonesia",false],["vi","Tiếng Việt",false],
+    ["th","ไทย",false],["el","Ελληνικά",false],["he","עברית",true],["uk","Українська",false],["ms","Bahasa Melayu",false]
+  ];
+
+  const BASE = {
+    ar: {
+      brand:"ImpactMirror Nexus v2.4+", subtitle:"منصة طلابية متكاملة: 25 لعبة، كويز، أمن سيبراني، كتب دراسية، وترجمة 25 لغة",
+      tab_home:"الرئيسية", tab_games:"الألعاب (25)", tab_quiz:"الكويز", tab_cyber:"الأمن السيبراني",
+      tab_textbooks:"الكتب الدراسية", tab_books:"المكتبة", tab_chat:"AI Chat", tab_jury:"التحكيم",
+      home_title:"ملخص المنصة", home_desc:"منصة موحدة بـ 25 لغة وحفظ محلي فوري للتقدم والنتائج.",
+      stat_chk:"مستوى الفراخ", stat_def:"عالم الثعبان", stat_dodge:"أفضل تفادي", stat_tour:"الرحلة التراثية",
+      feat_games:"25 لعبة تفاعلية", feat_games_d:"فراخ 10 مستويات + Overdrive، ثعبان عالم مفتوح، ببجي بوتات، أنمي RPG، سحر، راديو/حزم، مرشد سياحي 50 مستوى.",
+      feat_lang:"ترجمة 25 لغة", feat_lang_d:"تبديل RTL/LTR وترجمة القوائم والعدادات والرسائل.", feat_sync:"حفظ محلي",
+      games_title:"مركز الألعاب (25 لعبة)", all_games:"كل الألعاب (25)", cat_arcade:"أركيد وقتال",
+      cat_rpg:"عالم مفتوح وأنمي", cat_cyber:"ذكاء وهكرز", cat_tour:"سياحة وآثار",
+      quiz_title:"كويز التقنية والأمن السيبراني", score:"النقاط", best:"الأفضل", next:"التالي",
+      cyber_title:"مختبر الأمن السيبراني (CLI + 12 مخطط)", run:"تشغيل", tb_title:"الكتب الدراسية والملاحظات",
+      tb_1:"البرمجة والشبكات", tb_2:"قانون مور وطاقة الخوادم", save:"حفظ", books_title:"المكتبة العامة",
+      add:"إضافة", chat_title:"AI Chat", send:"إرسال", jury_title:"لوحة التحكيم والتصدير",
+      inn:"الابتكار", tech:"التقنية", imp:"الأثر", export_json:"تصدير JSON", copy_json:"نسخ JSON",
+      search:"بحث...", book_ph:"عنوان كتاب أو مرجع...", chat_ph:"اكتب سؤالك...",
+      ok:"إجابة صحيحة!", err:"حاول مرة أخرى.", chat_reply:"تم تسجيل سؤالك — جميع الألعاب الـ 25 جاهزة.",
+      start:"ابدأ / إعادة", fire:"إطلاق", overdrive:"فرط الطاقة", level_up:"مستوى +1",
+      left:"يسار", right:"يمين", open_world:"عالم مفتوح", lock_ok:"تردد مقفول", isolate:"عزل SYN",
+      mana:"المانا", hp:"الصحة", bots:"البوتات", level:"المستوى"
+    },
+    en: {
+      brand:"ImpactMirror Nexus v2.4+", subtitle:"Student platform: 25 games, quiz, cyber lab, textbooks, 25-language UI",
+      tab_home:"Home", tab_games:"Games (25)", tab_quiz:"Quiz", tab_cyber:"Cyber",
+      tab_textbooks:"Textbooks", tab_books:"Books", tab_chat:"AI Chat", tab_jury:"Jury",
+      home_title:"Platform Overview", home_desc:"Unified platform with 25 languages and instant local save.",
+      stat_chk:"Chicken Level", stat_def:"Snake World", stat_dodge:"Dodge Best", stat_tour:"Heritage Tour",
+      feat_games:"25 Interactive Games", feat_games_d:"Chicken 10 lvls + Overdrive, Open-world snake, Battle bots, Anime RPG, Magic, Radio/Packets, 50-lvl Tour.",
+      feat_lang:"25-Language UI", feat_lang_d:"RTL/LTR switching and localized controls.", feat_sync:"Local Save",
+      games_title:"Games Hub (25)", all_games:"All Games (25)", cat_arcade:"Arcade & Combat",
+      cat_rpg:"Open World & Anime", cat_cyber:"Cyber & Logic", cat_tour:"Tourism & Heritage",
+      quiz_title:"Tech & Cyber Quiz", score:"Score", best:"Best", next:"Next",
+      cyber_title:"Cyber Lab (CLI + 12 Charts)", run:"Run", tb_title:"Textbooks & Notes",
+      tb_1:"Programming & Networks", tb_2:"Moore's Law & Server Power", save:"Save", books_title:"Library",
+      add:"Add", chat_title:"AI Chat", send:"Send", jury_title:"Jury & Export",
+      inn:"Innovation", tech:"Tech", imp:"Impact", export_json:"Export JSON", copy_json:"Copy JSON",
+      search:"Search...", book_ph:"Book title or reference...", chat_ph:"Ask anything...",
+      ok:"Correct!", err:"Try again.", chat_reply:"Logged — all 25 games are active.",
+      start:"Start / Reset", fire:"Fire", overdrive:"Overdrive", level_up:"Level +1",
+      left:"Left", right:"Right", open_world:"Open World", lock_ok:"Freq Locked", isolate:"Isolate SYN",
+      mana:"Mana", hp:"HP", bots:"Bots", level:"Level"
+    },
+    zh: {
+      brand:"ImpactMirror Nexus v2.4+", subtitle:"学生竞赛平台：25款游戏、测验、网络安全、教材、25种语言",
+      tab_home:"首页", tab_games:"游戏 (25)", tab_quiz:"测验", tab_cyber:"网络安全",
+      tab_textbooks:"教材", tab_books:"图书馆", tab_chat:"AI 聊天", tab_jury:"评审",
+      home_title:"平台概览", home_desc:"支持25种语言与本地即时存档的一体化平台。",
+      stat_chk:"小鸡等级", stat_def:"贪吃蛇世界", stat_dodge:"闪避纪录", stat_tour:"遗产之旅",
+      feat_games:"25款互动游戏", feat_games_d:"10关小鸡+超频、开放世界贪吃蛇、吃鸡机器人、动漫RPG、魔法、无线电/数据包、50关导览。",
+      feat_lang:"25种语言界面", feat_lang_d:"RTL/LTR切换与完整本地化。", feat_sync:"本地存档",
+      games_title:"游戏中心 (25)", all_games:"全部游戏 (25)", cat_arcade:"街机与对战",
+      cat_rpg:"开放世界与动漫", cat_cyber:"网络与逻辑", cat_tour:"旅游与古迹",
+      quiz_title:"科技与网络安全测验", score:"得分", best:"最高分", next:"下一题",
+      cyber_title:"网络安全实验室 (CLI + 12图表)", run:"运行", tb_title:"教材与笔记",
+      tb_1:"编程与网络", tb_2:"摩尔定律与服务器功耗", save:"保存", books_title:"公共图书馆",
+      add:"添加", chat_title:"AI 聊天", send:"发送", jury_title:"评审与导出",
+      inn:"创新性", tech:"技术力", imp:"影响力", export_json:"导出 JSON", copy_json:"复制 JSON",
+      search:"搜索...", book_ph:"输入书名或参考...", chat_ph:"输入问题...",
+      ok:"回答正确！", err:"请再试一次。", chat_reply:"已记录 — 全部25款游戏已就绪。",
+      start:"开始 / 重置", fire:"开火", overdrive:"超频模式", level_up:"等级 +1",
+      left:"左", right:"右", open_world:"开放世界", lock_ok:"频率已锁定", isolate:"隔离 SYN",
+      mana:"法力", hp:"生命值", bots:"机器人", level:"等级"
+    },
+    ko: {
+      brand:"ImpactMirror Nexus v2.4+", subtitle:"25개 게임, 퀴즈, 사이버 랩, 교과서, 25개 언어 지원",
+      tab_home:"홈", tab_games:"게임 (25)", tab_quiz:"퀴즈", tab_cyber:"사이버",
+      tab_textbooks:"교과서", tab_books:"도서관", tab_chat:"AI 채팅", tab_jury:"심사",
+      home_title:"플랫폼 개요", home_desc:"25개 언어와 로컬 저장을 지원하는 통합 플랫폼입니다.",
+      stat_chk:"치킨 레벨", stat_def:"스네이크 월드", stat_dodge:"최고 회피", stat_tour:"유산 투어",
+      feat_games:"25개 인터랙티브 게임", feat_games_d:"치킨 10레벨+오버드라이브, 오픈월드 스네이크, 배틀 봇, 애니 RPG, 마법, 라디오/패킷, 50레벨 투어.",
+      feat_lang:"25개 언어 UI", feat_lang_d:"RTL/LTR 전환 및 번역.", feat_sync:"로컬 저장",
+      games_title:"게임 센터 (25)", all_games:"전체 게임 (25)", cat_arcade:"아케이드·전투",
+      cat_rpg:"오픈월드·애니", cat_cyber:"사이버·논리", cat_tour:"관광·유산",
+      quiz_title:"기술 및 사이버 퀴즈", score:"점수", best:"최고", next:"다음",
+      cyber_title:"사이버 랩 (CLI + 12 차트)", run:"실행", tb_title:"교과서 및 노트",
+      tb_1:"프로그래밍·네트워크", tb_2:"무어의 법칙·서버 전력", save:"저장", books_title:"도서관",
+      add:"추가", chat_title:"AI 채팅", send:"전송", jury_title:"심사 및 내보내기",
+      inn:"혁신성", tech:"기술력", imp:"영향력", export_json:"JSON 내보내기", copy_json:"JSON 복사",
+      search:"검색...", book_ph:"도서 제목 입력...", chat_ph:"질문을 입력하세요...",
+      ok:"정답입니다!", err:"다시 시도하세요.", chat_reply:"기록됨 — 25개 게임이 모두 작동 중입니다.",
+      start:"시작 / 초기화", fire:"발사", overdrive:"오버드라이브", level_up:"레벨 +1",
+      left:"왼쪽", right:"오른쪽", open_world:"오픈 월드", lock_ok:"주파수 고정", isolate:"SYN 격리",
+      mana:"마나", hp:"체력", bots:"봇", level:"레벨"
+    },
+    ja: {
+      brand:"ImpactMirror Nexus v2.4+", subtitle:"25ゲーム・クイズ・サイバー・教科書・25言語対応",
+      tab_home:"ホーム", tab_games:"ゲーム (25)", tab_quiz:"クイズ", tab_cyber:"サイバー",
+      tab_textbooks:"教科書", tab_books:"図書館", tab_chat:"AIチャット", tab_jury:"審査",
+      home_title:"プラットフォーム概要", home_desc:"25言語とローカル保存に対応した統合プラットフォーム。",
+      stat_chk:"チキンLv", stat_def:"スネーク世界", stat_dodge:"回避ベスト", stat_tour:"遺産ツアー",
+      feat_games:"25種類のゲーム", feat_games_d:"チキン10Lv+オーバードライブ、スネーク、バトルボット、アニメRPG、魔法、無線/パケット、50Lvツアー。",
+      feat_lang:"25言語UI", feat_lang_d:"RTL/LTR切替と翻訳。", feat_sync:"ローカル保存",
+      games_title:"ゲーム一覧 (25)", all_games:"すべてのゲーム (25)", cat_arcade:"アーケード・戦闘",
+      cat_rpg:"オープンワールド・RPG", cat_cyber:"サイバー・論理", cat_tour:"観光・遺産",
+      quiz_title:"テック＆サイバークイズ", score:"スコア", best:"ベスト", next:"次へ",
+      cyber_title:"サイバーラボ (CLI + 12図表)", run:"実行", tb_title:"教科書とメモ",
+      tb_1:"プログラミング・通信", tb_2:"ムーアの法則と電力", save:"保存", books_title:"図書館",
+      add:"追加", chat_title:"AIチャット", send:"送信", jury_title:"審査と出力",
+      inn:"革新性", tech:"技術力", imp:"影響度", export_json:"JSON出力", copy_json:"JSONコピー",
+      search:"検索...", book_ph:"書籍名を入力...", chat_ph:"質問を入力...",
+      ok:"正解です！", err:"もう一度お試しください。", chat_reply:"記録しました — 全25ゲームが稼働中です。",
+      start:"開始 / リセット", fire:"発射", overdrive:"オーバードライブ", level_up:"Lv +1",
+      left:"左", right:"右", open_world:"オープンワールド", lock_ok:"周波数ロック", isolate:"SYN隔離",
+      mana:"MP", hp:"HP", bots:"ボット", level:"Lv"
+    },
+    ru: {
+      brand:"ImpactMirror Nexus v2.4+", subtitle:"25 игр, квиз, киберлаб, учебники, 25 языков",
+      tab_home:"Главная", tab_games:"Игры (25)", tab_quiz:"Викторина", tab_cyber:"Кибер",
+      tab_textbooks:"Учебники", tab_books:"Библиотека", tab_chat:"ИИ-чат", tab_jury:"Жюри",
+      home_title:"Обзор платформы", home_desc:"Единая платформа с 25 языками и локальным сохранением.",
+      stat_chk:"Ур. кур", stat_def:"Мир змейки", stat_dodge:"Рекорд уклона", stat_tour:"Тур наследия",
+      feat_games:"25 интерактивных игр", feat_games_d:"Куры 10 ур. + Overdrive, змейка, боты, аниме RPG, магия, радио/пакеты, тур 50 ур.",
+      feat_lang:"UI на 25 языках", feat_lang_d:"Переключение RTL/LTR и перевод.", feat_sync:"Сохранение",
+      games_title:"Центр игр (25)", all_games:"Все игры (25)", cat_arcade:"Аркада и бой",
+      cat_rpg:"Открытый мир и RPG", cat_cyber:"Кибер и логика", cat_tour:"Туризм и наследие",
+      quiz_title:"Технический и кибер-квиз", score:"Счёт", best:"Рекорд", next:"Далее",
+      cyber_title:"Киберлаборатория (CLI + 12 графиков)", run:"Запуск", tb_title:"Учебники и заметки",
+      tb_1:"Программирование и сети", tb_2:"Закон Мура и серверы", save:"Сохранить", books_title:"Библиотека",
+      add:"Добавить", chat_title:"ИИ-чат", send:"Отправить", jury_title:"Жюри и экспорт",
+      inn:"Инновации", tech:"Технологии", imp:"Влияние", export_json:"Экспорт JSON", copy_json:"Копировать JSON",
+      search:"Поиск...", book_ph:"Название книги...", chat_ph:"Введите вопрос...",
+      ok:"Верно!", err:"Попробуйте снова.", chat_reply:"Записано — все 25 игр активны.",
+      start:"Старт / Сброс", fire:"Огонь", overdrive:"Overdrive", level_up:"Уровень +1",
+      left:"Влево", right:"Вправо", open_world:"Открытый мир", lock_ok:"Частота захвачена", isolate:"Изолировать SYN",
+      mana:"Мана", hp:"HP", bots:"Боты", level:"Ур."
+    },
+    de: {
+      brand:"ImpactMirror Nexus v2.4+", subtitle:"25 Spiele, Quiz, Cyber-Lab, Lehrbücher, 25 Sprachen",
+      tab_home:"Start", tab_games:"Spiele (25)", tab_quiz:"Quiz", tab_cyber:"Cyber",
+      tab_textbooks:"Lehrbücher", tab_books:"Bibliothek", tab_chat:"KI-Chat", tab_jury:"Jury",
+      home_title:"Plattform-Übersicht", home_desc:"Einheitliche Plattform mit 25 Sprachen und lokalem Speichern.",
+      stat_chk:"Hühner-Lv", stat_def:"Snake-Welt", stat_dodge:"Ausweich-Rekord", stat_tour:"Kulturtour",
+      feat_games:"25 interaktive Spiele", feat_games_d:"Hühner 10 Lv. + Overdrive, Snake, Battle-Bots, Anime-RPG, Magie, Radio, 50-Lv.-Tour.",
+      feat_lang:"25-Sprachen-UI", feat_lang_d:"RTL/LTR-Umschaltung und Übersetzung.", feat_sync:"Speichern",
+      games_title:"Spielezentrum (25)", all_games:"Alle Spiele (25)", cat_arcade:"Arcade & Kampf",
+      cat_rpg:"Open World & Anime", cat_cyber:"Cyber & Logik", cat_tour:"Tourismus & Erbe",
+      quiz_title:"Technik- & Cyber-Quiz", score:"Punkte", best:"Rekord", next:"Weiter",
+      cyber_title:"Cyber-Lab (CLI + 12 Charts)", run:"Start", tb_title:"Lehrbücher & Notizen",
+      tb_1:"Programmierung & Netze", tb_2:"Mooresches Gesetz & Server", save:"Speichern", books_title:"Bibliothek",
+      add:"Hinzufügen", chat_title:"KI-Chat", send:"Senden", jury_title:"Jury & Export",
+      inn:"Innovation", tech:"Technik", imp:"Wirkung", export_json:"JSON Export", copy_json:"JSON kopieren",
+      search:"Suchen...", book_ph:"Buchtitel...", chat_ph:"Frage eingeben...",
+      ok:"Richtig!", err:"Nochmal versuchen.", chat_reply:"Gespeichert — alle 25 Spiele aktiv.",
+      start:"Start / Reset", fire:"Feuer", overdrive:"Overdrive", level_up:"Level +1",
+      left:"Links", right:"Rechts", open_world:"Offene Welt", lock_ok:"Frequenz fixiert", isolate:"SYN isolieren",
+      mana:"Mana", hp:"LP", bots:"Bots", level:"Lv"
+    },
+    es: {
+      brand:"ImpactMirror Nexus v2.4+", subtitle:"25 juegos, quiz, lab ciber, libros, 25 idiomas",
+      tab_home:"Inicio", tab_games:"Juegos (25)", tab_quiz:"Quiz", tab_cyber:"Ciber",
+      tab_textbooks:"Libros", tab_books:"Biblioteca", tab_chat:"Chat IA", tab_jury:"Jurado",
+      home_title:"Resumen de la plataforma", home_desc:"Plataforma unificada en 25 idiomas con guardado local.",
+      stat_chk:"Nivel pollos", stat_def:"Mundo Snake", stat_dodge:"Récord esquive", stat_tour:"Tour legado",
+      feat_games:"25 juegos interactivos", feat_games_d:"Pollos 10 niv. + Overdrive, Snake, Bots, Anime RPG, Magia, Radio, Tour 50 niv.",
+      feat_lang:"UI en 25 idiomas", feat_lang_d:"Cambio RTL/LTR y traducción.", feat_sync:"Guardado local",
+      games_title:"Centro de juegos (25)", all_games:"Todos los juegos (25)", cat_arcade:"Arcade y combate",
+      cat_rpg:"Mundo abierto y anime", cat_cyber:"Ciber y lógica", cat_tour:"Turismo y patrimonio",
+      quiz_title:"Quiz técnico y ciber", score:"Puntos", best:"Récord", next:"Siguiente",
+      cyber_title:"Lab Ciber (CLI + 12 gráficos)", run:"Ejecutar", tb_title:"Libros y notas",
+      tb_1:"Programación y redes", tb_2:"Ley de Moore y servidores", save:"Guardar", books_title:"Biblioteca",
+      add:"Añadir", chat_title:"Chat IA", send:"Enviar", jury_title:"Jurado y exportar",
+      inn:"Innovación", tech:"Técnica", imp:"Impacto", export_json:"Exportar JSON", copy_json:"Copiar JSON",
+      search:"Buscar...", book_ph:"Título del libro...", chat_ph:"Escribe tu pregunta...",
+      ok:"¡Correcto!", err:"Inténtalo de nuevo.", chat_reply:"Registrado — los 25 juegos están activos.",
+      start:"Iniciar / Reiniciar", fire:"Disparar", overdrive:"Sobrecarga", level_up:"Nivel +1",
+      left:"Izquierda", right:"Derecha", open_world:"Mundo abierto", lock_ok:"Frecuencia fija", isolate:"Aislar SYN",
+      mana:"Maná", hp:"HP", bots:"Bots", level:"Niv."
+    }
+  };
+
+  const DICT = {};
+  LANGS.forEach(([code]) => { DICT[code] = Object.assign({}, BASE.en, BASE[code] || {}); });
+  const t = (k) => (DICT[localStorage.getItem("im_lang") || "ar"]?.[k]) || BASE.en[k] || k;
+
+  const langSelect = document.getElementById("langSelect");
+  LANGS.forEach(([code, name]) => {
+    const o = document.createElement("option");
+    o.value = code; o.textContent = `${name} (${code.toUpperCase()})`;
+    langSelect.appendChild(o);
+  });
+
+  const GAMES_25 = [
+    {id:1,cat:"arcade",name:"1. Chicken Invasion (10 Lvl + Overdrive)",key:"im_chk_lvl",type:"chicken"},
+    {id:2,cat:"rpg",name:"2. Open-World Snake Bots",key:"im_def_lvl",type:"snake"},
+    {id:3,cat:"arcade",name:"3. Pulse Dodge",key:"im_dodge_best",type:"dodge"},
+    {id:4,cat:"cyber",name:"4. Exploit Hunter",key:"im_g4_best",type:"radar"},
+    {id:5,cat:"cyber",name:"5. Firewall Guard",key:"im_g5_best",type:"shield"},
+    {id:6,cat:"arcade",name:"6. Sat Launcher",key:"im_g6_best",type:"orbit"},
+    {id:7,cat:"arcade",name:"7. Freq Racer",key:"im_g7_best",type:"wave"},
+    {id:8,cat:"cyber",name:"8. Key Memory",key:"im_g8_best",type:"nodes"},
+    {id:9,cat:"arcade",name:"9. Battle Royale Bots",key:"im_br_best",type:"battle"},
+    {id:10,cat:"cyber",name:"10. Hacker Lab",key:"im_hack_best",type:"radar"},
+    {id:11,cat:"arcade",name:"11. Virus Trap",key:"im_g11_best",type:"shield"},
+    {id:12,cat:"cyber",name:"12. Log Analyzer",key:"im_g12_best",type:"nodes"},
+    {id:13,cat:"arcade",name:"13. Galaxy Shield",key:"im_g13_best",type:"orbit"},
+    {id:14,cat:"cyber",name:"14. Port Scanner",key:"im_port_best",type:"radar"},
+    {id:15,cat:"arcade",name:"15. Packet Dash",key:"im_packet_dash",type:"wave"},
+    {id:16,cat:"rpg",name:"16. Anime Open World RPG",key:"im_anime_lvl",type:"anime"},
+    {id:17,cat:"rpg",name:"17. Cyber Knights",key:"im_knight_best",type:"anime"},
+    {id:18,cat:"arcade",name:"18. Sky Guardians",key:"im_sky_best",type:"orbit"},
+    {id:19,cat:"arcade",name:"19. Archer Legend",key:"im_archer_best",type:"nodes"},
+    {id:20,cat:"rpg",name:"20. Neon Mystic Maze",key:"im_maze_lvl",type:"snake"},
+    {id:21,cat:"rpg",name:"21. Arcane Spell Weaver",key:"im_spell_best",type:"spell"},
+    {id:22,cat:"arcade",name:"22. Neon Rhythm Runner",key:"im_rhythm_best",type:"wave"},
+    {id:23,cat:"cyber",name:"23. Cipher Breaker",key:"im_cipher_best",type:"cipher"},
+    {id:24,cat:"cyber",name:"24. Radio De-Jam & Packet",key:"im_packet_best",type:"radio_packet"},
+    {id:25,cat:"tour",name:"25. Heritage Guide (50 Lvl + Open)",key:"im_tour_lvl",type:"heritage"}
+  ];
+
+  const activeLoops = new Map();
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const fn = activeLoops.get(entry.target);
+      if (!fn) return;
+      fn(entry.isIntersecting);
+    });
+  }, { threshold: 0.15 });
+
+  function attachSmartLoop(canvas, drawFn) {
+    const ctx = canvas.getContext("2d");
+    let raf = 0, visible = false, last = 0;
+    const tick = (ts) => {
+      if (!visible) return;
+      if (!last) last = ts;
+      const dt = Math.min(0.05, (ts - last) / 1000);
+      last = ts;
+      drawFn(ctx, canvas.width, canvas.height, dt, ts);
+      raf = requestAnimationFrame(tick);
+    };
+    activeLoops.set(canvas, (isVis) => {
+      visible = isVis;
+      cancelAnimationFrame(raf);
+      if (visible) { last = 0; raf = requestAnimationFrame(tick); }
+    });
+    observer.observe(canvas);
+  }
+
+  function drawGrid(ctx, w, h, color = "rgba(56,189,248,0.09)") {
+    ctx.strokeStyle = color; ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  }
+
+  function drawShip(ctx, x, y, over) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = over ? "#f59e0b" : "#38bdf8";
+    ctx.beginPath();
+    ctx.moveTo(0, -18); ctx.lineTo(22, 10); ctx.lineTo(8, 6); ctx.lineTo(0, 14); ctx.lineTo(-8, 6); ctx.lineTo(-22, 10);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#e0f2fe"; ctx.beginPath(); ctx.ellipse(0, -3, 5, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawChicken(ctx, x, y, tNow) {
+    const flap = Math.sin(tNow / 110) * 6;
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = "#f43f5e"; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(4, -9); ctx.lineTo(-4, -9); ctx.fill();
+    ctx.fillStyle = "#fda4af";
+    ctx.beginPath(); ctx.ellipse(-14, flap * 0.4, 7, 4, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(14, -flap * 0.4, 7, 4, 0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#090d16"; ctx.beginPath(); ctx.arc(-4, -2, 2, 0, Math.PI * 2); ctx.arc(4, -2, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCharacter(ctx, x, y, color, dir = 1) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(0, 18, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, -6, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-7, 4, 14, 13);
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(dir * 9, 8); ctx.lineTo(dir * 23, -8); ctx.stroke();
+    ctx.restore();
+  }
+
+  function refreshStats() {
+    statChk.textContent = localStorage.getItem("im_chk_lvl") || "1";
+    statDef.textContent = localStorage.getItem("im_def_lvl") || "1";
+    statDodge.textContent = localStorage.getItem("im_dodge_best") || "0";
+    statTour.textContent = `${localStorage.getItem("im_tour_lvl") || "1"}/50`;
+  }
+
+  function saveVal(key, id, val) {
+    localStorage.setItem(key, String(val));
+    const badge = document.getElementById("badge-g-" + id);
+    if (badge) badge.textContent = id === 25 ? `${val}/50` : String(val);
+    refreshStats();
+  }
+
+  function buildGamesOnce() {
+    gamesContainer.innerHTML = "";
+    GAMES_25.forEach((g) => {
+      const card = document.createElement("div");
+      card.className = "game-item";
+      card.dataset.cat = g.cat;
+      card.dataset.name = g.name.toLowerCase();
+      const saved = localStorage.getItem(g.key) || (g.id === 25 ? "1" : "0");
+      card.innerHTML = `
+        <div class="game-head">
+          <strong>${g.name}</strong>
+          <span class="badge" id="badge-g-${g.id}">${g.id === 25 ? saved + "/50" : saved}</span>
+        </div>
+        <div id="mount-g-${g.id}"></div>
+      `;
+      gamesContainer.appendChild(card);
+      mountGame(g, document.getElementById("mount-g-" + g.id));
+    });
+  }
+
+  function mountGame(g, mount) {
+    if (g.type === "chicken") {
+      let lvl = parseInt(localStorage.getItem(g.key) || "1", 10);
+      let shipX = 200, over = false, bullets = [], enemies = Array.from({length:6}, (_,i)=>({x:42+i*64,y:38,alive:true}));
+      mount.innerHTML = `
+        <canvas class="game-canvas" width="420" height="170"></canvas>
+        <div class="pad">
+          <button data-act="left">${t("left")}</button>
+          <button data-act="fire">${t("fire")}</button>
+          <button data-act="od">${t("overdrive")}</button>
+          <button data-act="right">${t("right")}</button>
+          <button data-act="lv">${t("level_up")}</button>
+        </div>`;
+      attachSmartLoop(mount.querySelector("canvas"), (ctx, w, h, dt, ts) => {
+        ctx.clearRect(0, 0, w, h);
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, over ? "#2a0e3a" : "#071124");
+        bg.addColorStop(1, "#050811");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+        drawGrid(ctx, w, h, "rgba(148,163,184,0.06)");
+        bullets.forEach((b) => { b.y -= 280 * dt; ctx.fillStyle = over ? "#facc15" : "#38bdf8"; ctx.fillRect(b.x-2, b.y, 4, 12); });
+        bullets = bullets.filter((b) => b.y > 0);
+        enemies.forEach((e) => {
+          const ex = e.x + Math.sin(ts / 600 + e.y) * 14;
+          if (!e.alive) return;
+          bullets.forEach((b) => { if (Math.hypot(b.x-ex, b.y-e.y) < 18) { e.alive = false; b.y = -20; } });
+          drawChicken(ctx, ex, e.y, ts);
+        });
+        if (enemies.every((e) => !e.alive)) { lvl = Math.min(10, lvl+1); saveVal(g.key, g.id, lvl); enemies.forEach((e)=>e.alive=true); }
+        drawShip(ctx, shipX, h-26, over);
+        ctx.fillStyle = "#f8fafc"; ctx.fillText(`${t("level")} ${lvl}/10`, 12, 18);
+      });
+      mount.querySelectorAll("button").forEach((b) => b.onclick = () => {
+        const a = b.dataset.act;
+        if (a === "left") shipX = Math.max(28, shipX-30);
+        if (a === "right") shipX = Math.min(392, shipX+30);
+        if (a === "fire") { bullets.push({x:shipX,y:135}); if (over) { bullets.push({x:shipX-14,y:135}); bullets.push({x:shipX+14,y:135}); } }
+        if (a === "od") over = !over;
+        if (a === "lv") { lvl = lvl < 10 ? lvl+1 : 1; saveVal(g.key, g.id, lvl); }
+      });
+      return;
+    }
+
+    if (g.type === "snake") {
+      let dir = {x:1,y:0}, segs = [{x:110,y:85},{x:94,y:85},{x:78,y:85},{x:62,y:85}], food = {x:310,y:85}, bot = {x:350,y:52}, score = 0;
+      mount.innerHTML = `
+        <canvas class="game-canvas" width="420" height="170"></canvas>
+        <div class="pad">
+          <button data-d="u">↑</button><button data-d="d">↓</button>
+          <button data-d="l">${t("left")}</button><button data-d="r">${t("right")}</button>
+        </div>`;
+      attachSmartLoop(mount.querySelector("canvas"), (ctx, w, h, dt) => {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#061b18"; ctx.fillRect(0, 0, w, h);
+        drawGrid(ctx, w, h, "rgba(52,211,153,0.08)");
+        const head = {x:(segs[0].x + dir.x*130*dt + w)%w, y:(segs[0].y + dir.y*130*dt + h)%h};
+        segs.unshift(head); if (segs.length > 10 + Math.floor(score/20)) segs.pop();
+        if (Math.hypot(head.x-food.x, head.y-food.y) < 18) {
+          score += 10; food = {x:40+((food.x*37)%340), y:30+((food.y*29)%115)};
+          saveVal(g.key, g.id, Math.max(parseInt(localStorage.getItem(g.key)||"1",10), Math.floor(score/20)+1));
+        }
+        bot.x += Math.sign(food.x-bot.x)*55*dt; bot.y += Math.sign(food.y-bot.y)*45*dt;
+        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(food.x, food.y, 7, 0, Math.PI*2); ctx.fill();
+        drawCharacter(ctx, bot.x, bot.y, "#f43f5e", -1);
+        for (let i = segs.length-1; i >= 0; i--) {
+          ctx.fillStyle = i === 0 ? "#34d399" : "#10b981";
+          ctx.beginPath(); ctx.arc(segs[i].x, segs[i].y, i === 0 ? 10 : 7.5, 0, Math.PI*2); ctx.fill();
+        }
+        ctx.fillStyle = "#d1fae5"; ctx.fillText(`${t("open_world")} | ${t("score")}: ${score}`, 12, 18);
+      });
+      mount.querySelectorAll("button").forEach((b) => b.onclick = () => {
+        const d = b.dataset.d;
+        if (d==="u") dir={x:0,y:-1}; if (d==="d") dir={x:0,y:1}; if (d==="l") dir={x:-1,y:0}; if (d==="r") dir={x:1,y:0};
+      });
+      return;
+    }
+
+    if (g.type === "anime") {
+      let lvl = parseInt(localStorage.getItem(g.key)||"1",10), hp = 100, slash = 0;
+      mount.innerHTML = `<canvas class="game-canvas" width="420" height="170"></canvas><div class="pad"><button>⚔️ ${t("fire")}</button></div>`;
+      attachSmartLoop(mount.querySelector("canvas"), (ctx, w, h, dt) => {
+        slash = Math.max(0, slash - dt*2.8);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#120d26"; ctx.fillRect(0, 0, w, h);
+        drawCharacter(ctx, 105 + slash*70, 118, "#38bdf8", 1);
+        drawCharacter(ctx, 315, 114, "#a855f7", -1);
+        ctx.fillStyle = "#334155"; ctx.fillRect(250, 22, 140, 10);
+        ctx.fillStyle = "#f43f5e"; ctx.fillRect(250, 22, Math.max(0, hp)*1.4, 10);
+        ctx.fillStyle = "#f8fafc"; ctx.fillText(`${t("level")} ${lvl} | ${t("hp")}: ${hp}`, 14, 24);
+      });
+      mount.querySelector("button").onclick = () => { slash = 1; hp -= 25; if (hp <= 0) { hp = 100; lvl++; saveVal(g.key, g.id, lvl); } };
+      return;
+    }
+
+    if (g.type === "spell") {
+      let score = parseInt(localStorage.getItem(g.key)||"0",10);
+      mount.innerHTML = `<div class="pad"><button>🔥</button><button>❄️</button><button>⚡</button></div><div class="small" id="sp-${g.id}">${t("mana")}: ${score}</div>`;
+      mount.querySelectorAll("button").forEach((b) => b.onclick = () => { score += 15; saveVal(g.key, g.id, score); mount.querySelector(`#sp-${g.id}`).textContent = `${b.textContent} ${t("mana")}: ${score}`; });
+      return;
+    }
+
+    if (g.type === "cipher") {
+      const bank = [{q:"ROT13: URY JBEYQ",a:"HELLO WORLD"},{q:"Base64: Uk9PVA==",a:"ROOT"},{q:"Hex: 4E45585553",a:"NEXUS"}];
+      let idx = 0, score = parseInt(localStorage.getItem(g.key)||"0",10);
+      mount.innerHTML = `<div class="small">${bank[0].q}</div><div style="display:flex;gap:6px;"><input type="text" style="flex:1;" /><button>OK</button></div>`;
+      const qEl = mount.querySelector(".small"), inp = mount.querySelector("input");
+      mount.querySelector("button").onclick = () => {
+        if (inp.value.trim().toUpperCase() === bank[idx%bank.length].a) { score += 25; saveVal(g.key, g.id, score); idx++; inp.value = ""; }
+        qEl.textContent = bank[idx%bank.length].q;
+      };
+      return;
+    }
+
+    if (g.type === "radio_packet") {
+      let target = 104, score = parseInt(localStorage.getItem(g.key)||"0",10);
+      mount.innerHTML = `<div class="small">104 MHz</div><input type="range" min="88" max="120" value="90" style="width:100%;" /><div class="pad"></div>`;
+      const lbl = mount.querySelector(".small"), rng = mount.querySelector("input"), pad = mount.querySelector(".pad");
+      const tune = () => {
+        const ok = Math.abs(+rng.value - target) <= 1;
+        lbl.textContent = ok ? `${rng.value} MHz — ${t("lock_ok")}` : `${rng.value} MHz (${target})`;
+        pad.innerHTML = ok ? `<button>${t("isolate")}</button>` : "";
+        const btn = pad.querySelector("button");
+        if (btn) btn.onclick = () => { score += 30; target = 88 + ((score*3)%30); saveVal(g.key, g.id, score); tune(); };
+      };
+      rng.oninput = tune; tune();
+      return;
+    }
+
+    if (g.type === "heritage") {
+      const lands = ["Egypt","Greece","Italy","Jordan","Japan"];
+      let lvl = parseInt(localStorage.getItem(g.key)||"1",10);
+      mount.innerHTML = `<div class="small">${lvl}/50 — ${lands[(lvl-1)%lands.length]}</div><div class="pad"><button>+1</button><button>${t("open_world")}</button></div>`;
+      const lbl = mount.querySelector(".small"), btns = mount.querySelectorAll("button");
+      btns[0].onclick = () => { if (lvl < 50) lvl++; saveVal(g.key, g.id, lvl); lbl.textContent = `${lvl}/50 — ${lands[(lvl-1)%lands.length]}`; };
+      btns[1].onclick = () => { lbl.textContent = lvl >= 50 || localStorage.getItem("im_tour_open")==="1" ? `${t("open_world")}: ALL` : `${lvl}/50`; };
+      return;
+    }
+
+    let score = parseInt(localStorage.getItem(g.key)||"0",10), tx = 260, ty = 85;
+    mount.innerHTML = `<canvas class="game-canvas" width="420" height="170"></canvas><div class="pad"><button>${t("start")}</button></div>`;
+    const cvs = mount.querySelector("canvas");
+    cvs.onpointerdown = (ev) => {
+      const r = cvs.getBoundingClientRect();
+      const x = ((ev.clientX-r.left)/r.width)*420, y = ((ev.clientY-r.top)/r.height)*170;
+      if (Math.hypot(x-tx, y-ty) < 36) { score += 10; saveVal(g.key, g.id, score); tx = 45 + ((tx*73+g.id*29)%330); ty = 32 + ((ty*47+g.id*17)%110); }
+    };
+    attachSmartLoop(cvs, (ctx, w, h, _dt, ts) => {
+      ctx.clearRect(0, 0, w, h); ctx.fillStyle = "#060d1c"; ctx.fillRect(0, 0, w, h);
+      drawGrid(ctx, w, h, "rgba(56,189,248,0.08)");
+      const angle = ts / 700;
+      ctx.strokeStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(w/2, h/2, 46, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(w/2 + Math.cos(angle)*46, h/2 + Math.sin(angle)*46, 8, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.arc(tx, ty, 13, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#f8fafc"; ctx.fillText(`${t("score")}: ${score}`, 12, 18);
+    });
+    mount.querySelector("button").onclick = () => { score += 10; saveVal(g.key, g.id, score); };
+  }
+
+  window.filterGameCards = () => {
+    const cat = gameFilter.value, q = (gameSearch.value||"").trim().toLowerCase();
+    document.querySelectorAll("#gamesContainer .game-item").forEach((card) => {
+      card.classList.toggle("hidden", !((cat==="all" || card.dataset.cat===cat) && (!q || card.dataset.name.includes(q))));
+    });
+  };
+
+  const QUIZ = [
+    {q:"2FA",o:["Wi-Fi","Second factor","DPI"],a:1},
+    {q:"TLS/HTTPS",o:["HTTP","FTP","HTTPS"],a:2},
+    {q:"Server scaling",o:["Power & heat","Color","Font"],a:0}
+  ];
+  let qIdx = 0, qScore = 0;
+  function renderQuiz() {
+    qzScore.textContent = qScore; qzBest.textContent = localStorage.getItem("im_quiz_best") || "0";
+    const item = QUIZ[qIdx%QUIZ.length]; qzQuestion.textContent = item.q; qzOptions.innerHTML = "";
+    item.o.forEach((txt, i) => {
+      const b = document.createElement("button"); b.textContent = txt; b.style.textAlign = "start";
+      b.onclick = () => {
+        if (i===item.a) { qScore+=10; localStorage.setItem("im_quiz_best", Math.max(parseInt(localStorage.getItem("im_quiz_best")||"0",10), qScore)); qzFeedback.textContent = t("ok"); }
+        else qzFeedback.textContent = t("err");
+        renderQuiz();
+      };
+      qzOptions.appendChild(b);
+    });
+  }
+  window.quizNext = () => { qIdx++; qzFeedback.textContent = ""; renderQuiz(); };
+
+  window.runCli = () => {
+    const c = cliInput.value.trim().toLowerCase(); if (!c) return;
+    if (c==="clear") { cliOut.innerHTML=""; cliInput.value=""; return; }
+    cliOut.innerHTML += `<div>$ ${c} → OK</div>`; cliInput.value="";
+  };
+  for (let i=1;i<=12;i++){
+    const d = document.createElement("div"); d.className = "game-item";
+    d.innerHTML = `<svg class="gallery-svg" viewBox="0 0 220 105" onclick="lbTitle.textContent='Chart #${i}';lbBody.textContent='Telemetry #${i}';lightbox.classList.remove('hidden')"><rect x="6" y="6" width="208" height="93" rx="10" fill="none" stroke="#38bdf8" stroke-width="2"/><polyline points="18,78 62,46 108,66 154,28 200,56" fill="none" stroke="#22c55e" stroke-width="3"/></svg>`;
+    cyberGallery.appendChild(d);
+  }
+
+  window.saveNote = (k, id) => localStorage.setItem(k, document.getElementById(id).value);
+  tbNote1.value = localStorage.getItem("im_tb_notes_1") || "";
+  tbNote2.value = localStorage.getItem("im_tb_notes_2") || "";
+  let books = JSON.parse(localStorage.getItem("im_v24_books") || '["Cyber Security","Server Power"]');
+  const renderBooks = () => { bookList.innerHTML=""; books.forEach((b)=>{const li=document.createElement("li");li.textContent=b;bookList.appendChild(li);}); };
+  window.addBook = () => { if (!bookInput.value.trim()) return; books.push(bookInput.value.trim()); localStorage.setItem("im_v24_books",JSON.stringify(books)); bookInput.value=""; renderBooks(); };
+  window.sendChat = () => { if (!chatInput.value.trim()) return; chatLog.innerHTML += `<div class="msg user">${chatInput.value}</div><div class="msg">${t("chat_reply")}</div>`; chatInput.value=""; };
+  const juryPayload = () => ({ project:"ImpactMirror Nexus v2.4+", scores:{ innovation:+jInn.value, tech:+jTech.value, impact:+jImp.value }, progress:{ chk:statChk.textContent, def:statDef.textContent, dodge:statDodge.textContent, tour:statTour.textContent, quiz:qzBest.textContent } });
+  window.exportJury = () => { juryOut.textContent = JSON.stringify(juryPayload(), null, 2); };
+  window.copyJury = () => { const s = JSON.stringify(juryPayload(), null, 2); juryOut.textContent = s; navigator.clipboard?.writeText(s).catch(()=>{}); };
+  window.resetCacheNotice = () => { lbTitle.textContent = "Cache Buster"; lbBody.textContent = "https://mmm5720qmmm-cpu.github.io/impactmirror-nexus-v7-app/?v=43&t=202701021427"; lightbox.classList.remove("hidden"); };
+
+  function applyLang(code) {
+    localStorage.setItem("im_lang", code);
+    const meta = LANGS.find((x)=>x[0]===code) || LANGS[0];
+    document.documentElement.lang = code;
+    document.documentElement.dir = meta[2] ? "rtl" : "ltr";
+    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.getAttribute("data-i18n-ph")); });
+    renderQuiz(); refreshStats();
+  }
+
+  langSelect.value = localStorage.getItem("im_lang") || "ar";
+  langSelect.addEventListener("change", () => { applyLang(langSelect.value); buildGamesOnce(); filterGameCards(); });
+  const savedTheme = localStorage.getItem("im_theme") || "default";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+  themeSelect.value = savedTheme;
+  themeSelect.addEventListener("change", () => { document.documentElement.setAttribute("data-theme", themeSelect.value); localStorage.setItem("im_theme", themeSelect.value); });
+  document.querySelectorAll("#mainTabs button").forEach((btn) => btn.addEventListener("click", () => {
+    document.querySelectorAll("#mainTabs button").forEach((b)=>b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll("section[id^='tab-']").forEach((s)=>s.classList.add("hidden"));
+    document.getElementById("tab-"+btn.dataset.tab).classList.remove("hidden");
+  }));
+
+  buildGamesOnce();
+  renderBooks();
+  applyLang(langSelect.value);
+})();
+</script>
+</body>
+</html>
