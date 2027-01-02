@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>ImpactMirror Nexus v2.4 — Heritage, Research & AI Hub</title>
+  <style>
+    :root {
+      --bg:#040814; --panel:#0b1326; --panel-2:#121f3b;
+      --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8;
+      --accent-2:#a855f7; --gold:#f59e0b; --ok:#22c55e; --border:#243b66;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans CJK SC","Noto Sans JP","Noto Sans KR","Noto Sans Devanagari",sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56,189,248,.16), transparent 38%),
+        radial-gradient(circle at 88% 6%, rgba(245,158,11,.14), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(168,85,247,.14), transparent 45%),
+        var(--bg);
+      color:var(--text); line-height:1.65;
+    }
+    .wrap { max-width:1280px; margin:0 auto; padding:14px; }
+    header.top, .card {
+      background:rgba(11,19,38,.95); border:1px solid var(--border);
+      border-radius:20px; padding:16px; margin-bottom:14px;
+      box-shadow:0 22px 52px rgba(0,0,0,.45);
+    }
+    .row, .head, .controls, nav.tabs {
+      display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;
+    }
+    .controls, nav.tabs { justify-content:flex-start; }
+    .brand {
+      font-size:1.45rem; font-weight:900;
+      background:linear-gradient(90deg,#38bdf8,#f59e0b,#a855f7);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .subtitle, .small { font-size:.88rem; color:var(--muted); }
+    select, input, button, textarea {
+      font-family:inherit; border-radius:11px; border:1px solid var(--border);
+      background:var(--panel-2); color:var(--text); padding:8px 12px; font-size:.92rem;
+    }
+    button { cursor:pointer; font-weight:700; transition:transform .12s ease, box-shadow .15s ease; }
+    button:hover { box-shadow:0 0 16px rgba(56,189,248,.22); }
+    button:active { transform:scale(.97); }
+    button.primary, nav.tabs button.active {
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      color:#04101c; border-color:transparent;
+    }
+    .hidden { display:none !important; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(350px,1fr)); gap:14px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+    .panel {
+      background:linear-gradient(180deg,#12203f 0%,#080f20 100%);
+      border:1px solid var(--border); border-radius:18px; padding:14px;
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .badge {
+      display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px;
+      background:#060c1a; border:1px solid var(--border); color:var(--accent);
+      font-size:.78rem; font-weight:800;
+    }
+    .badge.gold { color:#fde68a; border-color:rgba(245,158,11,.45); }
+    .scene-svg {
+      width:100%; height:170px; border-radius:14px;
+      background:#050b18; border:1px solid #2b4778; display:block;
+    }
+    .discovery {
+      padding:9px 12px; border-radius:12px;
+      background:rgba(34,197,94,.09); border:1px solid rgba(34,197,94,.35); font-size:.86rem;
+    }
+    .chat-log {
+      max-height:380px; overflow-y:auto; display:flex; flex-direction:column;
+      gap:9px; margin-bottom:10px; padding-right:4px;
+    }
+    .msg {
+      padding:11px 14px; border-radius:13px; background:var(--panel-2);
+      border:1px solid var(--border); white-space:pre-line;
+    }
+    .msg.user { border-color:var(--accent); background:#0d213d; }
+    .msg.meta { font-size:.76rem; color:var(--muted); margin-bottom:4px; }
+    pre.code-box {
+      background:#040914; border:1px solid var(--border);
+      border-radius:12px; padding:12px; overflow:auto; font-size:.84rem;
+    }
+    .pill-btn { font-size:.82rem; padding:6px 10px; border-radius:999px; }
+    @keyframes pulseGlow {
+      0%,100% { opacity:.35; }
+      50% { opacity:.95; }
+    }
+    .anim-pulse { animation:pulseGlow 2.8s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="row">
+      <div>
+        <div class="brand">ImpactMirror Nexus v2.4</div>
+        <div class="subtitle">السياحة والمتاحف العالمية (مشاهد حركية) • الكتب الدراسية وقانون مور • الأمن السيبراني CLI • AI Chat • التحكيم • 15 لغة</div>
+      </div>
+      <div class="controls">
+        <select id="langSelect" aria-label="Language"></select>
+        <button onclick="resetAll()">إعادة ضبط</button>
+      </div>
+    </div>
+    <nav class="tabs" id="mainTabs" style="margin-top:12px;">
+      <button class="active" data-tab="heritage">السياحة والآثار</button>
+      <button data-tab="museums">المتاحف والمعابد</button>
+      <button data-tab="textbooks">الكتب الدراسية</button>
+      <button data-tab="cyber">الأمن السيبراني</button>
+      <button data-tab="chat">AI Chat</button>
+      <button data-tab="jury">التحكيم</button>
+    </nav>
+  </header>
+
+  <section id="tab-heritage" class="card">
+    <div class="head" style="margin-bottom:10px;">
+      <div>
+        <h2 style="margin:0;">السياحة والآثار العالمية — مسابقة وجولة حركية</h2>
+        <div class="small">مشاهد حركية للأشعة والمسح الأثري + أسئلة تفاعلية + سجل اكتشافات («تم العثور على...»).</div>
+      </div>
+      <div class="badge gold">النقاط: <span id="hrScore">0</span> | <span id="hrProg">1/6</span></div>
+    </div>
+    <div class="controls" style="margin-bottom:12px;">
+      <select id="hrScope" onchange="hrIdx=0;renderHeritage()">
+        <option value="all">كل القارات (عالمي شامل)</option>
+        <option value="africa">أفريقيا (مصر)</option>
+        <option value="asia">آسيا والشرق الأوسط</option>
+        <option value="europe">أوروبا</option>
+        <option value="americas">الأمريكتين</option>
+      </select>
+      <input id="hrSearch" type="text" placeholder="ابحث عن موقع أو حضارة..." oninput="filterSites()" style="min-width:220px;" />
+      <button onclick="showHrHint()">تلميح</button>
+      <button onclick="toggleTour()" id="tourBtn">▶ جولة تلقائية</button>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <div id="hrSceneWrap"></div>
+        <div class="head">
+          <strong id="hrSite" style="font-size:1.08rem;"></strong>
+          <span class="badge" id="hrEra"></span>
+        </div>
+        <div id="hrQuestion" style="font-weight:700;"></div>
+        <div id="hrOptions" style="display:grid;gap:7px;"></div>
+        <div id="hrInfo" class="small"></div>
+        <div id="hrFeedback" class="small" style="color:#86efac;"></div>
+      </div>
+      <div class="panel">
+        <div class="head">
+          <strong>سجل الاكتشافات العالمية</strong>
+          <button class="pill-btn" onclick="copyFinds()">نسخ السجل</button>
+        </div>
+        <div id="hrDiscoveries" style="display:grid;gap:8px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-museums" class="card hidden">
+    <div class="head" style="margin-bottom:12px;">
+      <div>
+        <h2 style="margin:0;">أطلس المعابد والمتاحف العالمية</h2>
+        <div class="small">بطاقات بصرية متحركة تجمع بين العمارة التاريخية، المسح الضوئي، والبيانات المرجعية.</div>
+      </div>
+      <span class="badge" id="siteCountBadge">6 مواقع</span>
+    </div>
+    <div id="atlasGrid" class="grid-3"></div>
+  </section>
+
+  <section id="tab-textbooks" class="card hidden">
+    <h2 style="margin-top:0;">الكتب الدراسية وبحث قانون مور وطاقة الخوادم</h2>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="head"><strong>قانون مور وطاقة الخوادم</strong><span class="badge gold">Research</span></div>
+        <svg class="scene-svg" viewBox="0 0 420 170">
+          <rect x="8" y="8" width="404" height="154" rx="14" fill="#071226" stroke="#294778"/>
+          <line x1="40" y1="138" x2="390" y2="138" stroke="#334155" stroke-width="1.5"/>
+          <polyline points="44,126 125,104 205,74 285,44 374,24" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+          <polyline points="44,132 125,118 205,96 285,66 374,34" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-dasharray="7 5"/>
+          <circle cx="374" cy="24" r="6" fill="#38bdf8" class="anim-pulse"/>
+          <circle cx="374" cy="34" r="6" fill="#f59e0b" class="anim-pulse"/>
+          <text x="52" y="36" fill="#7dd3fc" font-size="12" font-weight="bold">Transistor Density (Moore)</text>
+          <text x="52" y="56" fill="#fcd34d" font-size="12" font-weight="bold">Rack Thermal &amp; Power (kW)</text>
+        </svg>
+        <p class="small" style="margin:0;">مع اقتراب كثافة الترانزستورات من الحدود الحرارية، يصبح التبريد السائل المباشر، خفض PUE، وجدولة الأحمال الذكية حجر الأساس لاستمرار مراكز البيانات.</p>
+        <textarea id="noteMoore" rows="4" placeholder="اكتب ملخص بحثك عن قانون مور وطاقة الخوادم..."></textarea>
+        <button class="primary" onclick="saveNote('im_note_moore','noteMoore','mooreStatus')">حفظ الملخص</button>
+        <div id="mooreStatus" class="small"></div>
+      </div>
+      <div class="panel">
+        <div class="head"><strong>الشبكات والدفاع السيبراني</strong><span class="badge">Curriculum</span></div>
+        <svg class="scene-svg" viewBox="0 0 420 170">
+          <rect x="20" y="56" width="96" height="54" rx="11" fill="#0d2948" stroke="#38bdf8"/>
+          <text x="68" y="88" fill="#e0f2fe" font-size="13" text-anchor="middle">Client</text>
+          <circle cx="140" cy="83" r="5" fill="#22c55e">
+            <animate attributeName="cx" values="118;164" dur="1.6s" repeatCount="indefinite"/>
+          </circle>
+          <rect x="166" y="48" width="96" height="70" rx="11" fill="#122e27" stroke="#22c55e"/>
+          <text x="214" y="88" fill="#dcfce7" font-size="13" text-anchor="middle">Honeypot</text>
+          <circle cx="288" cy="83" r="5" fill="#a855f7">
+            <animate attributeName="cx" values="264;312" dur="1.6s" repeatCount="indefinite"/>
+          </circle>
+          <rect x="314" y="56" width="90" height="54" rx="11" fill="#271440" stroke="#a855f7"/>
+          <text x="359" y="88" fill="#f3e8ff" font-size="13" text-anchor="middle">SIEM Core</text>
+        </svg>
+        <p class="small" style="margin:0;">عزل محاولات الاستطلاع، تحليل السجلات اللحظي، وتقليل زمن الاستجابة للهجمات.</p>
+        <textarea id="noteNet" rows="4" placeholder="اكتب ملاحظات الشبكات والأمن السيبراني..."></textarea>
+        <button class="primary" onclick="saveNote('im_note_net','noteNet','netStatus')">حفظ الملاحظات</button>
+        <div id="netStatus" class="small"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-cyber" class="card hidden">
+    <h2 style="margin-top:0;">مختبر الأمن السيبراني (CLI)</h2>
+    <div class="panel">
+      <div class="small">الأوامر المتاحة: <code>help</code>، <code>status</code>، <code>heritage</code>، <code>museums</code>، <code>moore</code>، <code>clear</code></div>
+      <div id="cliOut" class="code-box" style="min-height:140px;">$ Nexus v2.4 SOC ready (no games mode)</div>
+      <div style="display:flex;gap:8px;">
+        <input id="cliInput" type="text" placeholder="اكتب أمراً مثل: heritage أو moore" style="flex:1;" onkeydown="if(event.key==='Enter')runCli()" />
+        <button class="primary" onclick="runCli()">تشغيل</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-chat" class="card hidden">
+    <div class="head" style="margin-bottom:10px;">
+      <div>
+        <h2 style="margin:0;">AI Chat</h2>
+        <div class="small">دردشة عادية ودردشة بحثية في الآثار، المتاحف، قانون مور، والشبكات.</div>
+      </div>
+      <button onclick="clearChat()">مسح المحادثة</button>
+    </div>
+    <div class="controls" style="margin-bottom:10px;">
+      <button class="pill-btn" onclick="quickPrompt('إزيك؟ عامل إيه؟')">إزيك؟</button>
+      <button class="pill-btn" onclick="quickPrompt('قارن بين معبد الكرنك والمتحف المصري الكبير')">الكرنك والمتحف الكبير</button>
+      <button class="pill-btn" onclick="quickPrompt('لخص علاقة قانون مور بحرارة الخوادم')">قانون مور والحرارة</button>
+      <button class="pill-btn" onclick="quickPrompt('كيف أعرض المنصة للجنة التحكيم؟')">نصيحة التحكيم</button>
+    </div>
+    <div id="chatLog" class="chat-log"></div>
+    <div style="display:flex;gap:8px;">
+      <input id="chatInput" type="text" placeholder="قول مرحبا، إزيك، أو اسأل عن الآثار وقانون مور..." style="flex:1;" onkeydown="if(event.key==='Enter')sendChat()" />
+      <button class="primary" onclick="sendChat()">إرسال</button>
+    </div>
+  </section>
+
+  <section id="tab-jury" class="card hidden">
+    <h2 style="margin-top:0;">التحكيم وتصدير JSON</h2>
+    <div class="controls">
+      <button class="primary" onclick="exportJury()">تصدير تقرير JSON</button>
+      <button onclick="copyJury()">نسخ JSON</button>
+    </div>
+    <pre id="juryOut" class="code-box" style="margin-top:10px;"></pre>
+  </section>
+</div>
+
+<script>
+(() => {
+  const LANGS_15 = [
+    ["ar","العربية",true],["en","English",false],["en-AU","English (AU)",false],
+    ["ru","Русский",false],["ja","日本語",false],["ko","한국어",false],
+    ["zh","中文",false],["de","Deutsch",false],["es","Español",false],
+    ["fr","Français",false],["it","Italiano",false],["tr","Türkçe",false],
+    ["fa","فارسی",true],["uk","Українська",false],["hi","हिन्दी",false]
+  ];
+  const langSelect = document.getElementById("langSelect");
+  LANGS_15.forEach(([c,n]) => {
+    const o = document.createElement("option");
+    o.value = c; o.textContent = `${n} (${c.toUpperCase()})`;
+    langSelect.appendChild(o);
+  });
+  langSelect.value = localStorage.getItem("im_lang") || "ar";
+  langSelect.onchange = () => {
+    localStorage.setItem("im_lang", langSelect.value);
+    const meta = LANGS_15.find(x => x[0] === langSelect.value) || LANGS_15[0];
+    document.documentElement.lang = langSelect.value;
+    document.documentElement.dir = meta[2] ? "rtl" : "ltr";
+  };
+  langSelect.dispatchEvent(new Event("change"));
+
+  const SITES = [
+    {
+      id:"giza-luxor", scope:"africa", kind:"معبد ومجمع أثري",
+      site:"الجيزة والأقصر — مصر", era:"مصر القديمة",
+      q:"ما أبرز ما يميز مجمع الجيزة ومعابد الكرنك والأقصر؟",
+      o:["تخطيط فلكي وهندسة حجرية دقيقة","أبراج فولاذية حديثة","جسور معلقة زجاجية"],
+      a:0, hint:"محاذاة شمسية وتراث وادي النيل.",
+      info:"الأهرامات، أبو الهول، الكرنك، والدير البحري — من أعظم الإنجازات المعمارية في التاريخ.",
+      find:"تم العثور على بردية فلكية ومقياس نيلي قديم.",
+      accent:"#f59e0b", shape:"pyramid"
+    },
+    {
+      id:"petra", scope:"asia", kind:"مدينة صخرية",
+      site:"البتراء — الأردن", era:"الأنباط",
+      q:"بماذا تشتهر مدينة البتراء؟",
+      o:["الواجهة المنحوتة في الصخر الوردي","أهرامات جليدية","أبراج زجاجية"],
+      a:0, hint:"هندسة سدود وقنوات مائية في الصحراء.",
+      info:"عاصمة الأنباط التي جمعت بين النحت الصخري وإدارة المياه الذكية.",
+      find:"تم العثور على نقش مائي لتوزيع السيول.",
+      accent:"#fb7185", shape:"arch"
+    },
+    {
+      id:"machu", scope:"americas", kind:"قلعة جبلية",
+      site:"ماتشو بيتشو — بيرو", era:"الإنكا",
+      q:"أين تقع قلعة ماتشو بيتشو؟",
+      o:["جبال الأنديز","حوض الأمازون","الصحراء الكبرى"],
+      a:0, hint:"حجارة متعاشقة دون مونة مقاومة للزلازل.",
+      info:"مدرجات زراعية وهندسة حجرية تتحمل النشاط الزلزالي في المرتفعات.",
+      find:"تم العثور على قناة ري حجرية قديمة.",
+      accent:"#34d399", shape:"pyramid"
+    },
+    {
+      id:"acropolis", scope:"europe", kind:"معبد كلاسيكي",
+      site:"الأكروبوليس — اليونان", era:"الكلاسيكية",
+      q:"ما المعبد الرئيسي فوق صخرة الأكروبوليس؟",
+      o:["البارثينون","البانثيون","الزقورة"],
+      a:0, hint:"انحناءات بصرية دقيقة للأعمدة.",
+      info:"رمز العمارة الكلاسيكية والتوازن الهندسي في أثينا.",
+      find:"تم العثور على قياسات بصرية للأعمدة.",
+      accent:"#38bdf8", shape:"columns"
+    },
+    {
+      id:"louvre", scope:"europe", kind:"متحف عالمي",
+      site:"متحف اللوفر — فرنسا", era:"متحف دولي",
+      q:"ما العنصر المعماري الحديث الشهير في ساحة اللوفر؟",
+      o:["الهرم الزجاجي","قبة فولاذية معلقة","برج خشبي"],
+      a:0, hint:"تلاقي الزجاج الحديث مع القصر التاريخي.",
+      info:"أحد أكبر متاحف الفنون والآثار في العالم ويضم مجموعات من الشرق الأدنى ومصر وأوروبا.",
+      find:"تم العثور على مخطط إضاءة القاعات الأثرية.",
+      accent:"#a855f7", shape:"pyramid"
+    },
+    {
+      id:"colosseum", scope:"europe", kind:"مدرج أثري",
+      site:"الكولوسيوم — إيطاليا", era:"الرومانية",
+      q:"بماذا يتميز نظام الأقواس في الكولوسيوم؟",
+      o:["توزيع الأحمال والمرونة الهيكلية","الطفو فوق الماء","الرفع المغناطيسي"],
+      a:0, hint:"أقواس متراكبة وهندسة خرسانية مبكرة.",
+      info:"أكبر مدرج روماني في روما، نموذج مبكر لإدارة الحشود والممرات.",
+      find:"تم العثور على مخطط المداخل والممرات التحتية.",
+      accent:"#f97316", shape:"columns"
+    }
+  ];
+
+  function renderAnimatedScene(item) {
+    const inner = item.shape === "columns"
+      ? `
+        <rect x="82" y="54" width="256" height="14" fill="${item.accent}" opacity=".85"/>
+        <rect x="104" y="68" width="20" height="66" fill="#e2e8f0" opacity=".8"/>
+        <rect x="164" y="68" width="20" height="66" fill="#e2e8f0" opacity=".8"/>
+        <rect x="224" y="68" width="20" height="66" fill="#e2e8f0" opacity=".8"/>
+        <rect x="284" y="68" width="20" height="66" fill="#e2e8f0" opacity=".8"/>
+      `
+      : item.shape === "arch"
+      ? `
+        <path d="M120,136 L120,76 Q210,16 300,76 L300,136 Z" fill="none" stroke="${item.accent}" stroke-width="4"/>
+        <path d="M158,136 L158,92 Q210,54 262,92 L262,136" fill="rgba(251,113,133,.14)" stroke="#fda4af" stroke-width="2"/>
+      `
+      : `
+        <polygon points="210,32 308,136 112,136" fill="rgba(56,189,248,.12)" stroke="${item.accent}" stroke-width="3.2"/>
+        <line x1="210" y1="32" x2="210" y2="136" stroke="#fde68a" stroke-dasharray="5 4" opacity=".7"/>
+      `;
+    return `
+      <svg class="scene-svg" viewBox="0 0 420 170">
+        <defs>
+          <linearGradient id="sky-${item.id}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0b1936"/>
+            <stop offset="100%" stop-color="#050b18"/>
+          </linearGradient>
+        </defs>
+        <rect x="4" y="4" width="412" height="162" rx="13" fill="url(#sky-${item.id})" stroke="#2a4572"/>
+        <circle cx="348" cy="40" r="16" fill="${item.accent}" opacity=".28" class="anim-pulse"/>
+        ${inner}
+        <line x1="0" y1="136" x2="420" y2="136" stroke="${item.accent}" stroke-width="3">
+          <animate attributeName="opacity" values="0.35;1;0.35" dur="2.4s" repeatCount="indefinite"/>
+        </line>
+        <rect x="14" y="14" width="128" height="24" rx="8" fill="rgba(4,9,20,.78)"/>
+        <text x="78" y="30" fill="#f8fafc" font-size="11" text-anchor="middle">${item.kind}</text>
+      </svg>
+    `;
+  }
+
+  let hrIdx = 0;
+  let hrScore = parseInt(localStorage.getItem("im_hr_score") || "0", 10);
+  let hrFinds = JSON.parse(localStorage.getItem("im_hr_finds") || '["تم العثور على أطلس المتاحف والمعابد العالمية."]');
+  let tourTimer = null;
+
+  const hrPool = () => {
+    const q = (hrSearch.value || "").trim().toLowerCase();
+    return SITES.filter(x => {
+      const okScope = hrScope.value === "all" || x.scope === hrScope.value;
+      const okSearch = !q || `${x.site} ${x.era} ${x.info}`.toLowerCase().includes(q);
+      return okScope && okSearch;
+    });
+  };
+
+  function renderFinds() {
+    hrDiscoveries.innerHTML = "";
+    hrFinds.slice(0, 8).forEach(txt => {
+      const d = document.createElement("div");
+      d.className = "discovery";
+      d.textContent = txt;
+      hrDiscoveries.appendChild(d);
+    });
+  }
+
+  window.filterSites = () => { hrIdx = 0; renderHeritage(); buildAtlas(); };
+
+  window.renderHeritage = () => {
+    const pool = hrPool();
+    if (!pool.length) {
+      hrSceneWrap.innerHTML = "";
+      hrSite.textContent = "لا توجد نتائج مطابقة";
+      hrOptions.innerHTML = "";
+      return;
+    }
+    const item = pool[hrIdx % pool.length];
+    hrScoreEl.textContent = hrScore;
+    hrProg.textContent = `${(hrIdx % pool.length) + 1}/${pool.length}`;
+    hrSite.textContent = item.site;
+    hrEra.textContent = item.era;
+    hrQuestion.textContent = item.q;
+    hrInfo.textContent = item.info;
+    hrFeedback.textContent = "";
+    hrSceneWrap.innerHTML = renderAnimatedScene(item);
+    hrOptions.innerHTML = "";
+    item.o.forEach((opt, i) => {
+      const b = document.createElement("button");
+      b.textContent = opt;
+      b.style.textAlign = "start";
+      b.onclick = () => {
+        if (i === item.a) {
+          hrScore += 25;
+          localStorage.setItem("im_hr_score", String(hrScore));
+          hrFinds.unshift(`${item.find} (${item.site})`);
+          localStorage.setItem("im_hr_finds", JSON.stringify(hrFinds));
+          renderFinds();
+          hrFeedback.textContent = "إجابة صحيحة! +25 نقطة وتم تسجيل الاكتشاف.";
+          hrIdx++;
+          setTimeout(renderHeritage, 650);
+        } else {
+          hrFeedback.style.color = "#fda4af";
+          hrFeedback.textContent = "غير دقيقة — جرّب التلميح.";
+        }
+      };
+      hrOptions.appendChild(b);
+    });
+  };
+  const hrScoreEl = document.getElementById("hrScore");
+
+  window.showHrHint = () => {
+    const pool = hrPool();
+    if (!pool.length) return;
+    hrFeedback.style.color = "#fde68a";
+    hrFeedback.textContent = "💡 " + pool[hrIdx % pool.length].hint;
+  };
+
+  window.toggleTour = () => {
+    if (tourTimer) {
+      clearInterval(tourTimer); tourTimer = null;
+      tourBtn.textContent = "▶ جولة تلقائية";
+      return;
+    }
+    tourBtn.textContent = "⏸ إيقاف الجولة";
+    tourTimer = setInterval(() => { hrIdx++; renderHeritage(); }, 3200);
+  };
+
+  window.copyFinds = async () => {
+    try { await navigator.clipboard.writeText(hrFinds.join("\n")); } catch (_) {}
+  };
+
+  function buildAtlas() {
+    const pool = hrPool();
+    siteCountBadge.textContent = `${pool.length} مواقع`;
+    atlasGrid.innerHTML = "";
+    pool.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "panel";
+      card.innerHTML = `
+        ${renderAnimatedScene(item)}
+        <div class="head"><strong>${item.site}</strong><span class="badge">${item.era}</span></div>
+        <div class="small">${item.info}</div>
+        <button onclick="askAboutSite('${item.site.replace(/'/g,"")}')">اسأل AI Chat عن هذا الموقع</button>
+      `;
+      atlasGrid.appendChild(card);
+    });
+  }
+
+  window.askAboutSite = siteName => {
+    switchTab("chat");
+    quickPrompt(`أعطني تقريراً مختصراً عن ${siteName} وأهميته السياحية والمعمارية`);
+  };
+
+  window.saveNote = (key, id, statusId) => {
+    localStorage.setItem(key, document.getElementById(id).value);
+    document.getElementById(statusId).textContent = "✓ تم الحفظ محلياً.";
+  };
+  noteMoore.value = localStorage.getItem("im_note_moore") || "";
+  noteNet.value = localStorage.getItem("im_note_net") || "";
+
+  window.runCli = () => {
+    const c = cliInput.value.trim().toLowerCase();
+    if (!c) return;
+    if (c === "clear") { cliOut.textContent = ""; cliInput.value = ""; return; }
+    const responses = {
+      help: "help, status, heritage, museums, moore, clear",
+      status: "ONLINE — No games; Heritage, Museums, Research, CLI, AI Chat & Jury active",
+      heritage: `${SITES.length} global heritage sites loaded across 4 regions`,
+      museums: "Interactive SVG animated scenes + discovery log ready",
+      moore: "Liquid cooling & PUE optimization mitigate rack thermal limits"
+    };
+    cliOut.innerHTML += `<div>$ ${c} → ${responses[c] || "Command acknowledged"}</div>`;
+    cliOut.scrollTop = cliOut.scrollHeight;
+    cliInput.value = "";
+  };
+
+  function craftReply(q) {
+    const raw = q.trim();
+    const s = raw.toLowerCase();
+    const clean = s.replace(/[؟?!.,،]/g, "").trim();
+
+    if (/^(مرحبا|اهلا|أهلا|سلام|السلام عليكم|هاي|hi|hello|هلا)/.test(clean)) {
+      return "أهلاً بك يا محمود! منور، عامل إيه النهاردة؟";
+    }
+    if (/^(ازيك|إزيك|عامل ايه|عامل إيه|كيف حالك|اخبارك|أخبارك|ايه الاخبار)/.test(clean)) {
+      return "الحمد لله تمام وزي الفل، إنت عامل إيه؟ تحب ندردش ولا نراجع الآثار وقانون مور؟";
+    }
+    if (/^(تمام|الحمد لله|كويس|زي الفل|ماشي الحال|بخير)/.test(clean)) {
+      return "دايماً يا رب! لو في حاجة عايز نظبطها في المشروع أو سؤال في دماغك أنا معاك.";
+    }
+    if (/^(شكرا|شكراً|تسلم|ميرسي|thanks|thank you)/.test(clean)) {
+      return "العفو يا صاحبي، في الخدمة دايماً.";
+    }
+    if (s.includes("الكرنك") || s.includes("المتحف") || s.includes("مصر")) {
+      return "معبد الكرنك يمثل ذروة العمارة الدينية والعمودية في مصر القديمة، بينما يجمع المتحف المصري الكبير بين العرض المتحفي الحديث والربط التاريخي الكامل للقطع الأثرية.";
+    }
+    if (s.includes("مور") || s.includes("حرارة") || s.includes("خوادم")) {
+      return "مع تباطؤ مكاسب التردد وتزايد كثافة الترانزستورات، تصبح الطاقة والحرارة في مراكز البيانات هما القيد الأساسي؛ لذلك يعتمد البحث على التبريد السائل، خفض PUE، وتوزيع الأحمال.";
+    }
+    if (s.includes("البتراء") || s.includes("ماتشو")) {
+      return "1) البتراء: نحت صخري مع شبكة سدود وقنوات مائية.\n2) ماتشو بيتشو: مدرجات زراعية وحجارة متعاشقة مقاومة للزلازل.\n3) كلاهما يبرزان هندسة البيئة قبل العصر الحديث.";
+    }
+    if (s.includes("تحكيم") || s.includes("عرض")) {
+      return "ابدأ بتبديل الـ 15 لغة (RTL/LTR)، ثم استعرض الجولة الحركية للآثار والمتاحف، وبعدها رسم قانون مور ومختبر CLI، واختم بتصدير JSON من تبويب التحكيم.";
+    }
+    return `تمام يا محمود، بخصوص «${raw}»: نقدر نربطها بملفات السياحة والمتاحف (6 مواقع)، أو ملخص قانون مور وطاقة الخوادم، أو نصدّرها في تقرير التحكيم.`;
+  }
+
+  function appendMsg(role, text) {
+    const box = document.createElement("div");
+    box.className = "msg " + role;
+    const meta = document.createElement("div");
+    meta.className = "msg meta";
+    meta.textContent = role === "user" ? "أنت" : "ImpactMirror AI";
+    const body = document.createElement("div");
+    body.textContent = text;
+    box.appendChild(meta); box.appendChild(body);
+    chatLog.appendChild(box);
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+
+  window.quickPrompt = txt => { chatInput.value = txt; sendChat(); };
+  window.sendChat = () => {
+    const q = chatInput.value.trim();
+    if (!q) return;
+    appendMsg("user", q);
+    appendMsg("ai", craftReply(q));
+    chatInput.value = "";
+  };
+  window.clearChat = () => {
+    chatLog.innerHTML = "";
+    appendMsg("ai", "أهلاً! مسحنا الشات. قول إزيك أو اسأل في أي حاجة.");
+  };
+
+  window.exportJury = () => {
+    juryOut.textContent = JSON.stringify({
+      version: "v2.4",
+      mode: "heritage-research-hub-no-games",
+      languages: 15,
+      heritageScore: hrScore,
+      discoveriesCount: hrFinds.length,
+      hasMooreNotes: Boolean(noteMoore.value.trim()),
+      hasNetworkNotes: Boolean(noteNet.value.trim())
+    }, null, 2);
+  };
+  window.copyJury = async () => {
+    if (!juryOut.textContent.trim()) exportJury();
+    try { await navigator.clipboard.writeText(juryOut.textContent); } catch (_) {}
+  };
+
+  function switchTab(tab) {
+    document.querySelectorAll("#mainTabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll("section[id^='tab-']").forEach(s => s.classList.add("hidden"));
+    document.getElementById("tab-" + tab).classList.remove("hidden");
+  }
+  document.querySelectorAll("#mainTabs button").forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
+
+  window.resetAll = () => {
+    localStorage.clear();
+    hrScore = 0; hrIdx = 0;
+    hrFinds = ["تم العثور على أطلس المتاحف والمعابد العالمية."];
+    noteMoore.value = ""; noteNet.value = "";
+    renderHeritage(); buildAtlas(); renderFinds(); clearChat(); exportJury();
+  };
+
+  appendMsg("ai", "أهلاً يا محمود! إزيك؟ النسخة v2.4 جاهزة بدون ألعاب، مع مشاهد متحركة للآثار والمتاحف، بحث قانون مور، CLI، ودعم 15 لغة.");
+  renderHeritage(); buildAtlas(); renderFinds(); exportJury();
+})();
+</script>
+</body>
+</html>
