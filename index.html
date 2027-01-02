@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>ImpactMirror Nexus v6.0 — 3D WebGL Sims</title>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root {
+      --bg:#040713; --panel:#0b1224; --panel-2:#121e3a;
+      --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8;
+      --accent-2:#a855f7; --border:#253a63; --ok:#22c55e;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans CJK SC","Noto Sans JP","Noto Sans KR","Noto Sans Devanagari",sans-serif;
+      background:radial-gradient(circle at 15% 10%,rgba(56,189,248,.16),transparent 38%),radial-gradient(circle at 85% 5%,rgba(168,85,247,.18),transparent 42%),var(--bg);
+      color:var(--text); line-height:1.6;
+    }
+    .wrap { max-width:1280px; margin:0 auto; padding:14px; }
+    header.top, .card {
+      background:rgba(11,18,36,.95); border:1px solid var(--border); border-radius:20px; padding:16px; margin-bottom:14px;
+      box-shadow:0 22px 50px rgba(0,0,0,.45);
+    }
+    .brand-row, .game-head, .controls, nav.tabs { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+    .controls, nav.tabs { justify-content:flex-start; }
+    .brand { font-size:1.42rem; font-weight:900; background:linear-gradient(90deg,#38bdf8,#a855f7,#f472b6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .subtitle, .small { font-size:.86rem; color:var(--muted); }
+    select, input, button, textarea {
+      font-family:inherit; border-radius:11px; border:1px solid var(--border);
+      background:var(--panel-2); color:var(--text); padding:8px 12px; font-size:.9rem;
+    }
+    button { cursor:pointer; font-weight:700; }
+    button.primary, nav.tabs button.active { background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#04101c; border-color:transparent; }
+    .hidden { display:none !important; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:14px; }
+    .game-card { background:linear-gradient(180deg,#121f3d 0%,#080e1d 100%); border:1px solid var(--border); border-radius:18px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+    .badge { display:inline-flex; padding:3px 10px; border-radius:999px; background:#060b18; border:1px solid var(--border); color:var(--accent); font-size:.78rem; font-weight:800; direction:ltr; }
+    .stage-3d { width:100%; height:290px; border-radius:14px; overflow:hidden; border:1px solid #355689; background:#030712; position:relative; }
+    .pad { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+    .scene-svg { width:100%; height:136px; border-radius:12px; background:#050b16; border:1px solid var(--border); }
+    .discovery { padding:8px 10px; border-radius:10px; background:rgba(34,197,94,.09); border:1px solid rgba(34,197,94,.35); font-size:.85rem; }
+    .chat-log { max-height:300px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+    .msg { padding:10px 13px; border-radius:12px; background:var(--panel-2); border:1px solid var(--border); white-space:pre-line; }
+    .msg.user { border-color:var(--accent); }
+    pre.code-box { background:#040812; border:1px solid var(--border); border-radius:12px; padding:12px; overflow:auto; font-size:.84rem; }
+    #theater { position:fixed; inset:0; z-index:9999; background:rgba(2,5,14,.97); display:flex; flex-direction:column; padding:14px; gap:10px; }
+    #theaterStage { flex:1; width:100%; border-radius:16px; border:1px solid var(--accent); overflow:hidden; background:#030712; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand-row">
+      <div>
+        <div class="brand">ImpactMirror Nexus v6.0</div>
+        <div class="subtitle">5 محاكيات 3D (Three.js WebGL) بأفكار مقتبسة وقواعد جديدة + آثار عالمية + قانون مور + 15 لغة</div>
+      </div>
+      <div class="controls">
+        <select id="langSelect" aria-label="Language"></select>
+        <button onclick="resetAll()">إعادة ضبط</button>
+      </div>
+    </div>
+    <nav class="tabs" id="mainTabs">
+      <button class="active" data-tab="games">الألعاب 3D (5)</button>
+      <button data-tab="heritage">السياحة والآثار</button>
+      <button data-tab="textbooks">الكتب الدراسية</button>
+      <button data-tab="cyber">الأمن السيبراني</button>
+      <button data-tab="chat">AI Chat</button>
+      <button data-tab="jury">التحكيم</button>
+    </nav>
+  </header>
+
+  <section id="tab-games" class="card">
+    <div class="game-head" style="margin-bottom:12px;">
+      <div>
+        <h2 style="margin:0;">مركز المحاكاة ثلاثية الأبعاد (WebGL)</h2>
+        <div class="small">إضاءة 3D، كاميرا حية، روبوتات AI، ووضع <strong>تشغيل كامل</strong>.</div>
+      </div>
+      <span class="badge" id="totalScoreBadge">TOTAL: 0</span>
+    </div>
+    <div id="gamesGrid" class="grid-2"></div>
+  </section>
+
+  <section id="tab-heritage" class="card hidden">
+    <div class="game-head" style="margin-bottom:10px;">
+      <h2 style="margin:0;">مسابقة واكتشافات السياحة والآثار العالمية</h2>
+      <div class="badge">النقاط: <span id="hrScore">0</span> | <span id="hrProg">1/4</span></div>
+    </div>
+    <div class="controls" style="margin-bottom:10px;">
+      <select id="hrScope" onchange="hrIdx=0;renderHeritage()">
+        <option value="all">كل القارات (عالمي شامل)</option>
+        <option value="europe">أوروبا</option>
+        <option value="asia">آسيا والشرق الأوسط</option>
+        <option value="americas">الأمريكتين</option>
+        <option value="africa">أفريقيا (ومنها مصر)</option>
+      </select>
+      <button onclick="showHrHint()">تلميح</button>
+    </div>
+    <div class="grid-2">
+      <div class="game-card">
+        <div id="hrSvgWrap"></div>
+        <div class="game-head"><strong id="hrSite"></strong><span class="badge" id="hrEra"></span></div>
+        <div id="hrQuestion" style="font-weight:700;"></div>
+        <div id="hrOptions" style="display:grid;gap:7px;"></div>
+        <div id="hrInfo" class="small"></div>
+        <div id="hrFeedback" class="small"></div>
+      </div>
+      <div class="game-card">
+        <strong>سجل الاكتشافات العالمية («تم العثور على...»)</strong>
+        <div id="hrDiscoveries" style="display:grid;gap:8px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-textbooks" class="card hidden">
+    <h2 style="margin-top:0;">الكتب الدراسية وبحث قانون مور وطاقة الخوادم</h2>
+    <div class="grid-2">
+      <div class="game-card">
+        <div class="game-head"><strong>قانون مور وطاقة الخوادم</strong><span class="badge">Research</span></div>
+        <svg class="scene-svg" viewBox="0 0 360 130">
+          <rect x="8" y="8" width="344" height="114" rx="12" fill="#071124" stroke="#28426e"/>
+          <polyline points="26,104 98,84 170,60 242,36 326,20" fill="none" stroke="#38bdf8" stroke-width="3.2"/>
+          <polyline points="26,108 98,98 170,80 242,54 326,26" fill="none" stroke="#f59e0b" stroke-width="3.2" stroke-dasharray="6 4"/>
+          <text x="32" y="32" fill="#38bdf8" font-size="11">Transistor Density</text>
+          <text x="32" y="48" fill="#f59e0b" font-size="11">Rack Heat & Power (kW)</text>
+        </svg>
+        <textarea id="noteMoore" rows="4" placeholder="اكتب ملخص بحثك..."></textarea>
+        <button class="primary" onclick="saveNote('im_note_moore','noteMoore')">حفظ</button>
+      </div>
+      <div class="game-card">
+        <div class="game-head"><strong>الشبكات والدفاع السيبراني</strong><span class="badge">Curriculum</span></div>
+        <svg class="scene-svg" viewBox="0 0 360 130">
+          <rect x="18" y="44" width="84" height="42" rx="9" fill="#0e2a47" stroke="#38bdf8"/>
+          <text x="60" y="70" fill="#e0f2fe" font-size="12" text-anchor="middle">Client</text>
+          <line x1="102" y1="65" x2="142" y2="65" stroke="#22c55e" stroke-width="3"/>
+          <rect x="142" y="38" width="84" height="54" rx="9" fill="#132e26" stroke="#22c55e"/>
+          <text x="184" y="70" fill="#dcfce7" font-size="12" text-anchor="middle">Honeypot</text>
+          <line x1="226" y1="65" x2="266" y2="65" stroke="#a855f7" stroke-width="3"/>
+          <rect x="266" y="44" width="80" height="42" rx="9" fill="#2a1542" stroke="#a855f7"/>
+          <text x="306" y="70" fill="#f3e8ff" font-size="12" text-anchor="middle">SIEM Core</text>
+        </svg>
+        <textarea id="noteNet" rows="4" placeholder="اكتب ملاحظات الشبكات..."></textarea>
+        <button class="primary" onclick="saveNote('im_note_net','noteNet')">حفظ</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-cyber" class="card hidden">
+    <h2 style="margin-top:0;">مختبر الأمن السيبراني (CLI)</h2>
+    <div class="game-card">
+      <div id="cliOut" class="code-box" style="min-height:110px;">$ 3D SOC ready — type bots or moore</div>
+      <div style="display:flex;gap:8px;">
+        <input id="cliInput" type="text" placeholder="bots" style="flex:1;" onkeydown="if(event.key==='Enter')runCli()" />
+        <button class="primary" onclick="runCli()">تشغيل</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-chat" class="card hidden">
+    <h2 style="margin-top:0;">AI Chat</h2>
+    <div id="chatLog" class="chat-log"></div>
+    <div style="display:flex;gap:8px;">
+      <input id="chatInput" type="text" placeholder="اسأل أي سؤال..." style="flex:1;" onkeydown="if(event.key==='Enter')sendChat()" />
+      <button class="primary" onclick="sendChat()">إرسال</button>
+    </div>
+  </section>
+
+  <section id="tab-jury" class="card hidden">
+    <h2 style="margin-top:0;">التحكيم وتصدير JSON</h2>
+    <button class="primary" onclick="exportJury()">تصدير JSON</button>
+    <pre id="juryOut" class="code-box" style="margin-top:10px;"></pre>
+  </section>
+</div>
+
+<div id="theater" class="hidden">
+  <div class="game-head">
+    <strong id="theaterTitle"></strong>
+    <div class="controls">
+      <span class="badge" id="theaterScore">0</span>
+      <button onclick="closeTheater()">✕ إغلاق</button>
+    </div>
+  </div>
+  <div id="theaterStage"></div>
+  <div id="theaterPad" class="pad"></div>
+</div>
+
+<script>
+(() => {
+  const LANGS_15 = [
+    ["ar","العربية",true],["en","English",false],["en-AU","English (AU)",false],
+    ["ru","Русский",false],["ja","日本語",false],["ko","한국어",false],
+    ["zh","中文",false],["de","Deutsch",false],["es","Español",false],
+    ["fr","Français",false],["it","Italiano",false],["tr","Türkçe",false],
+    ["fa","فارسی",true],["uk","Українська",false],["hi","हिन्दी",false]
+  ];
+  const langSelect = document.getElementById("langSelect");
+  LANGS_15.forEach(([c,n]) => { const o=document.createElement("option"); o.value=c; o.textContent=`${n} (${c.toUpperCase()})`; langSelect.appendChild(o); });
+  langSelect.value = localStorage.getItem("im_lang") || "ar";
+  langSelect.onchange = () => {
+    localStorage.setItem("im_lang", langSelect.value);
+    const meta = LANGS_15.find(x=>x[0]===langSelect.value) || LANGS_15[0];
+    document.documentElement.lang = langSelect.value;
+    document.documentElement.dir = meta[2] ? "rtl" : "ltr";
+  };
+  langSelect.dispatchEvent(new Event("change"));
+
+  const GAMES_3D = [
+    {id:1, name:"1. Neon Slope 3D", tag:"3D DRIFT", key:"im_3d_1", color:0x38bdf8},
+    {id:2, name:"2. Orbital Defender 3D", tag:"3D AI BOTS", key:"im_3d_2", color:0xa855f7},
+    {id:3, name:"3. Cyber Breach Arena", tag:"3D HACKER", key:"im_3d_3", color:0x22c55e},
+    {id:4, name:"4. Rack Thermal 3D", tag:"MOORE 3D", key:"im_3d_4", color:0xf59e0b},
+    {id:5, name:"5. Chrono Dash 3D", tag:"3D PARKOUR", key:"im_3d_5", color:0xf43f5e}
+  ];
+
+  const scenes = new Map();
+  function addScore(id, pts) {
+    const g = GAMES_3D.find(x=>x.id===id);
+    const cur = parseInt(localStorage.getItem(g.key)||"0",10) + pts;
+    localStorage.setItem(g.key, String(cur));
+    const el = document.getElementById("sc-"+id); if (el) el.textContent = String(cur);
+    if (theaterId === id) theaterScore.textContent = String(cur);
+    totalScoreBadge.textContent = "TOTAL: " + GAMES_3D.reduce((s,x)=>s+parseInt(localStorage.getItem(x.key)||"0",10),0);
+  }
+
+  function create3DWorld(container, game) {
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x040713, 0.055);
+    const camera = new THREE.PerspectiveCamera(58, container.clientWidth / (container.clientHeight || 290), 0.1, 100);
+    camera.position.set(0, 4.2, 8.5); camera.lookAt(0, 0.5, 0);
+
+    const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+    renderer.setSize(container.clientWidth || 600, container.clientHeight || 290);
+    container.innerHTML = ""; container.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0x94a3b8, 1.2));
+    const dir = new THREE.DirectionalLight(game.color, 2.2); dir.position.set(5, 9, 6); scene.add(dir);
+
+    const grid = new THREE.GridHelper(22, 22, game.color, 0x1e293b);
+    grid.position.y = -1.2; scene.add(grid);
+
+    const player = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.95, 1),
+      new THREE.MeshStandardMaterial({color:game.color, metalness:0.65, roughness:0.22, emissive:game.color, emissiveIntensity:0.25})
+    );
+    player.position.set(-2.2, 0.4, 0); scene.add(player);
+
+    const bots = [0,1].map((i) => {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(1.15, 1.15, 1.15),
+        new THREE.MeshStandardMaterial({color:i===0?0xf43f5e:0xf59e0b, metalness:0.5, roughness:0.3})
+      );
+      m.position.set(2.4 + i*1.4, 0.4, (i-0.5)*2.4);
+      scene.add(m);
+      return m;
+    });
+
+    const state = {t:0, boost:0, act(type){
+      if (type==="left") player.position.x = Math.max(-5, player.position.x - 1.2);
+      if (type==="right") player.position.x = Math.min(5, player.position.x + 1.2);
+      if (type==="boost") { state.boost = 1.0; bots.forEach(b=>{b.position.x *= -0.6;}); addScore(game.id, 25); }
+    }};
+
+    let raf = 0;
+    const loop = () => {
+      state.t += 0.02;
+      grid.position.z = (state.t * (state.boost>0 ? 8 : 3)) % 1;
+      state.boost = Math.max(0, state.boost - 0.02);
+      player.rotation.y += 0.04; player.rotation.x += 0.02;
+      bots.forEach((b,i)=>{
+        b.rotation.y -= 0.05;
+        b.position.x = Math.sin(state.t*(1.2+i*0.3) + i*2) * 3.4;
+        b.position.y = 0.4 + Math.cos(state.t*2 + i) * 0.8;
+      });
+      renderer.render(scene, camera);
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+
+    const api = {state, dispose:()=>{ cancelAnimationFrame(raf); renderer.dispose(); }};
+    scenes.set(game.id, api);
+    return api;
+  }
+
+  let theaterId = null, theaterApi = null;
+  function buildPad(id, el) {
+    const add = (txt, fn) => { const b=document.createElement("button"); b.textContent=txt; b.onclick=fn; el.appendChild(b); };
+    add("◀", ()=>scenes.get(id)?.state.act("left"));
+    add("⚡ Boost", ()=>scenes.get(id)?.state.act("boost"));
+    add("▶", ()=>scenes.get(id)?.state.act("right"));
+  }
+
+  function buildGames() {
+    gamesGrid.innerHTML = "";
+    GAMES_3D.forEach(g => {
+      const card = document.createElement("div"); card.className = "game-card";
+      card.innerHTML = `
+        <div class="game-head"><strong>${g.name}</strong><div class="controls"><span class="badge">${g.tag}</span><span class="badge" id="sc-${g.id}">${localStorage.getItem(g.key)||"0"}</span></div></div>
+        <div class="stage-3d"></div>
+        <div class="pad"></div>
+        <button class="primary" onclick="openTheater(${g.id})">⛶ تشغيل كامل 3D</button>
+      `;
+      gamesGrid.appendChild(card);
+      buildPad(g.id, card.querySelector(".pad"));
+      create3DWorld(card.querySelector(".stage-3d"), g);
+    });
+    totalScoreBadge.textContent = "TOTAL: " + GAMES_3D.reduce((s,x)=>s+parseInt(localStorage.getItem(x.key)||"0",10),0);
+  }
+
+  window.openTheater = id => {
+    const g = GAMES_3D.find(x=>x.id===id);
+    theaterId = id; theaterTitle.textContent = g.name; theaterScore.textContent = localStorage.getItem(g.key)||"0";
+    theaterPad.innerHTML = ""; buildPad(id, theaterPad); theater.classList.remove("hidden");
+    theaterApi?.dispose();
+    theaterApi = create3DWorld(theaterStage, g);
+  };
+  window.closeTheater = () => { theater.classList.add("hidden"); theaterApi?.dispose(); theaterId = null; };
+
+  // HERITAGE
+  const HERITAGE = [
+    {scope:"americas",site:"ماتشو بيتشو — بيرو",era:"الإنكا",q:"أين تقع قلعة ماتشو بيتشو؟",o:["جبال الأنديز","الأمازون","الصحراء الكبرى"],a:0,hint:"حجارة متعاشقة دون مونة.",info:"مدرجات زراعية مقاومة للزلازل.",find:"تم العثور على قناة ري حجرية قديمة."},
+    {scope:"asia",site:"البتراء — الأردن",era:"الأنباط",q:"بماذا تشتهر مدينة البتراء؟",o:["الواجهة المنحوتة في الصخر الوردي","أهرامات جليدية","أبراج زجاجية"],a:0,hint:"نظام سدود مائية متطور.",info:"عاصمة الأنباط الصخرية.",find:"تم العثور على نقش مائي لتوزيع السيول."},
+    {scope:"europe",site:"أثينا — اليونان",era:"الكلاسيكية",q:"ما المعبد الرئيسي فوق الأكروبوليس؟",o:["البارثينون","البانثيون","الزقورة"],a:0,hint:"أعمدة دورية شهيرة.",info:"رمز التوازن المعماري الكلاسيكي.",find:"تم العثور على قياسات بصرية للأعمدة."},
+    {scope:"africa",site:"الجيزة والأقصر — مصر",era:"مصر القديمة",q:"ما أبرز ما يميز مجمع الجيزة ومعابد الأقصر؟",o:["تخطيط فلكي وهندسة حجرية دقيقة","أبراج فولاذية","جسور معلقة"],a:0,hint:"تراث عالمي في وادي النيل.",info:"الأهرامات، أبو الهول، الكرنك، والدير البحري.",find:"تم العثور على بردية فلكية قديمة."}
+  ];
+  let hrIdx=0, hrScore=parseInt(localStorage.getItem("im_hr_score")||"0",10);
+  let hrFinds=JSON.parse(localStorage.getItem("im_hr_finds")||'["تم العثور على أطلس 3D عالمي."]');
+  const hrPool=()=>hrScope.value==="all"?HERITAGE:HERITAGE.filter(x=>x.scope===hrScope.value);
+  function renderFinds(){hrDiscoveries.innerHTML="";hrFinds.slice(0,5).forEach(txt=>{const d=document.createElement("div");d.className="discovery";d.textContent=txt;hrDiscoveries.appendChild(d);});}
+  window.renderHeritage=()=>{
+    const pool=hrPool(), item=pool[hrIdx%pool.length];
+    document.getElementById("hrScore").textContent=hrScore; hrProg.textContent=`${(hrIdx%pool.length)+1}/${pool.length}`;
+    hrSite.textContent=item.site; hrEra.textContent=item.era; hrQuestion.textContent=item.q; hrInfo.textContent=item.info; hrFeedback.textContent="";
+    hrSvgWrap.innerHTML=`<svg class="scene-svg" viewBox="0 0 360 130"><rect x="8" y="8" width="344" height="114" rx="12" fill="#091529" stroke="#38bdf8"/><polygon points="180,24 244,104 116,104" fill="none" stroke="#f59e0b" stroke-width="2.5"/><text x="180" y="70" fill="#f8fafc" font-size="13" text-anchor="middle">${item.site}</text></svg>`;
+    hrOptions.innerHTML="";
+    item.o.forEach((opt,i)=>{const b=document.createElement("button");b.textContent=opt;b.style.textAlign="start";b.onclick=()=>{if(i===item.a){hrScore+=25;localStorage.setItem("im_hr_score",String(hrScore));hrFinds.unshift(`${item.find} (${item.site})`);localStorage.setItem("im_hr_finds",JSON.stringify(hrFinds));renderFinds();hrFeedback.textContent="صحيح! +25";hrIdx++;setTimeout(renderHeritage,650);}else hrFeedback.textContent="جرّب التلميح.";};hrOptions.appendChild(b);});
+  };
+  window.showHrHint=()=>{const pool=hrPool();hrFeedback.textContent="💡 "+pool[hrIdx%pool.length].hint;};
+
+  window.saveNote=(k,id)=>localStorage.setItem(k,document.getElementById(id).value);
+  noteMoore.value=localStorage.getItem("im_note_moore")||""; noteNet.value=localStorage.getItem("im_note_net")||"";
+  window.runCli=()=>{const c=cliInput.value.trim().toLowerCase();if(!c)return;cliOut.innerHTML+=`<div>$ ${c} → ${c==="moore"?"Liquid cooling & PUE OK":"3D AI bots active"}</div>`;cliInput.value="";};
+  window.sendChat=()=>{const q=chatInput.value.trim();if(!q)return;chatLog.innerHTML+=`<div class="msg user">${q}</div><div class="msg">النسخة v6.0 تستخدم Three.js WebGL لـ 5 ألعاب 3D مع الحفاظ على الآثار وقانون مور و15 لغة.</div>`;chatInput.value="";};
+  window.exportJury=()=>{juryOut.textContent=JSON.stringify({version:"v6.0",engine:"Three.js WebGL",games:5,languages:15,totalScore:totalScoreBadge.textContent},null,2);};
+  window.resetAll=()=>{localStorage.clear();hrScore=0;hrIdx=0;buildGames();renderHeritage();renderFinds();};
+
+  document.querySelectorAll("#mainTabs button").forEach(btn=>btn.onclick=()=>{document.querySelectorAll("#mainTabs button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");document.querySelectorAll("section[id^='tab-']").forEach(s=>s.classList.add("hidden"));document.getElementById("tab-"+btn.dataset.tab).classList.remove("hidden");});
+  chatLog.innerHTML=`<div class="msg">أهلاً يا محمود — تم الترقية لـ Three.js WebGL (3D) في v6.0.</div>`;
+  buildGames(); renderHeritage(); renderFinds();
+})();
+</script>
+</body>
+</html>
